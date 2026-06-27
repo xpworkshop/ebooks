@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>C 进一步阅读 · 确定性边界</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">极限工坊·方法卷</div>
+    <div class="sidebar-subtitle">M1 · 确定性边界</div>
+
+    <div class="sidebar-group">目录</div>
+    <ul>
+      <li><a href="../index.html">封面与阅读路径</a></li>
+      <li><a href="../chapters/00-preface.html">前言</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part I · 命题</div>
+    <ul>
+      <li><a href="../chapters/01-probabilistic-coding.html">01 概率编程的当代处境</a></li>
+      <li><a href="../chapters/02-deterministic-boundary.html">02 确定性边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part II · 三种边界</div>
+    <ul>
+      <li><a href="../chapters/03-ddd-semantic.html">03 DDD — 语义边界</a></li>
+      <li><a href="../chapters/04-sdd-contract.html">04 SDD — 契约边界</a></li>
+      <li><a href="../chapters/05-tdd-verification.html">05 TDD — 验证边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part III · 协同</div>
+    <ul>
+      <li><a href="../chapters/06-synthesis.html">06 三种边界的协同</a></li>
+      <li><a href="../chapters/07-failure-modes.html">07 各自的失败模式</a></li>
+      <li><a href="../chapters/08-applicability.html">08 方法的适用范围与局限</a></li>
+      <li><a href="../chapters/09-open-questions.html">09 开放争论</a></li>
+      <li><a href="../chapters/10-epilogue.html">10 结语</a></li>
+    </ul>
+
+    <div class="sidebar-group">附录</div>
+    <ul>
+      <li><a href="../appendix/A-tool-landscape.html">A 工具图谱</a></li>
+      <li><a href="../appendix/B-glossary.html">B 术语对照</a></li>
+      <li><a href="../appendix/C-further-reading.html">C 进一步阅读</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <h1>附录 C 进一步阅读</h1>
+
+    <p>本附录是一份带评注的索引，把读者引向更深的一手源。每一条阅读项都附"为什么读、读哪段"的导语，不做链接堆砌，也不做工具横向评测。正文已经把三套方法论的关键判断拆开讲过一遍；这里给出的是各自源流、批判立场、争论回声的延伸入口。所有外部引用的精确版本锚点统一登记在 <code>ANCHORS.md</code>，本附录不再重复发布日期以外的元数据。</p>
+
+    <h2>命题层：AI 编程的瓶颈迁移与工程经济学</h2>
+
+    <p>这一组阅读对应第 1、2 章的命题基础。建议优先读 Sigl 和 Fowler/Joshi 这两条：前者给出瓶颈迁移的工程表述，后者把偶然复杂度与本质复杂度的旧区分重新激活。</p>
+
+    <ul>
+      <li><a href="https://www.sebastiansigl.com/blog/bounded-contexts-cognitive-boundaries-ai-humans/">Bounded Contexts as Cognitive Boundaries for AI and Humans</a> — Sebastian Sigl，2026-02-03。读"AI can write code faster than we can reason about it"那一段及其从注意力机制出发的论证；这是"瓶颈从写代码迁移到推理代码"这一判断的原始出处。</li>
+      <li><a href="https://martinfowler.com/articles/convo-llm-abstractions.html">LLMs and Building Abstractions</a> — Martin Fowler、Unmesh Joshi，2025-08-26。篇幅较长，建议聚焦三段：偶然复杂度 vs 本质复杂度的重述、"Upfront Specification Impossibility"命名、以及 Fowler 关于 chat 模式优于 agent 模式的具体论证。</li>
+      <li><a href="https://x.com/karpathy/status/1886192184808149383">vibe coding 原推文</a> — Andrej Karpathy，2025-02-03。原推平台受限，可结合维基百科或 Business Insider 2025-12 的二手转述阅读。读点不是技术内容，而是命名事件本身：它给一种散落实践赋予了集体身份。</li>
+      <li><a href="https://newsletter.pragmaticengineer.com/p/tdd-ai-agents-and-coding-with-kent">TDD, AI agents and coding with Kent Beck</a> — Kent Beck / Pragmatic Engineer，2025-06。读 Beck 把 AI 比作"unpredictable genie"那一段，以及他关于"生成成本下降、验证成本不变"的经济学表述；这是第 5 章 TDD 复兴判断的关键访谈。</li>
+      <li><a href="https://theaiengineer.substack.com/p/ai-agents-stack-2026-edition">AI Agents Stack 2026 Edition</a> — The AI Engineer，2026-Q1。读 observability 89% 与 evals 52% 的缺口数据，以及报告里把 TDD 称作 agent 时代结构性前提的段落；适合作为命题层的行业数据对照。</li>
+    </ul>
+
+    <h2>DDD：源流与 AI 时代的重估</h2>
+
+    <p>这一组对应第 3 章。Evans 本人在 InfoQ 的表态是必读：它是 DDD 创始人对 LLM 语境的唯一一次公开回应。Khalili 的文章把这层约束概括得凝练，是全书统一命题的一处重要旁证，建议通读。</p>
+
+    <ul>
+      <li><a href="https://www.infoq.com/news/2024/03/Evans-ddd-experiment-llm/">Eric Evans Encourages DDD Practitioners to Experiment with LLMs</a> — Thomas Betts 转述，InfoQ，2024-03-18。读 Evans 关于"a trained language model is a bounded context"那一段；这是把限界上下文从团队协作概念重新定位为认知/概率概念的原始表态。</li>
+      <li><a href="https://nidly.substack.com/p/domain-driven-design-in-the-ai-era">Domain-Driven Design in the AI Era: From Models to Meaning</a> — Alireza Rahmani Khalili，2025-10-25。全书统一命题借用的旁证。读"probabilistic agents propose; deterministic models dispose"那句的上下文，以及作者对 DDD 角色从"建模工具"迁移到"语义边界"的论证。</li>
+      <li><a href="https://gitnation.com/contents/from-prompt-spaghetti-to-bounded-contexts-ddd-for-agentic-codebases">From Prompt Spaghetti to Bounded Contexts: DDD for Agentic Codebases</a> — Nikita Golovko（Siemens），2026-02-26。读"prompt spaghetti"诊断段落，以及作者把限界上下文用作 agent 协作切分单位的工程论证；与第 6 章三种边界协同的讨论互文。</li>
+      <li><a href="https://www.javacodegeeks.com/2026/06/domain-driven-design-was-written-for-a-world-without-llms-what-happens-to-the-ubiquitous-language-when-the-model-speaks-it-better-than-your-team-does.html">DDD Was Written for a World Without LLMs</a> — Java Code Geeks，2026-06。批判性反方立场。原文访问受限，引用时仅取得摘要；读点在于它提出的尖锐问题：当模型对统一语言的"说话"能力超过团队时，DDD 的协作前提是否仍然成立。建议结合第 9 章开放争论一并思考。</li>
+    </ul>
+
+    <h2>SDD：工具化与批判</h2>
+
+    <p>这一组对应第 4 章和第 7、9 章的失败模式。Böckeler 的三层分类文章是入门锚点，Marmelab 的批判是必要的反方配重。工具厂商博客（Spec Kit、Kiro）用于核对工具能力的原话，而非厂商营销结论。</p>
+
+    <ul>
+      <li><a href="https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/">Spec-Driven Development with Spec Kit</a> — GitHub Blog，2025-09-02。读"describe your goal, get a block of code back… it looks right, but doesn't quite work"那段对 vibe coding 的反向坐标定义；这是 SDD 作为工程化纠偏而非独立方法论的原始措辞。</li>
+      <li><a href="https://kiro.dev/blog/introducing-kiro/">Introducing Kiro</a> — AWS，2025-07-30。读官方承认"Kiro is great at 'vibe coding' but goes way beyond that"的段落；与 Spec Kit 博客对读，可以看出两家厂商对同一问题域的不同切分。</li>
+      <li><a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl</a> — Birgitta Böckeler，martinfowler.com，2025-10。第 4 章三层分类（spec-first / spec-anchored / spec-as-source）的核心来源。建议通读，是 SDD 工具化最系统的实践者综述。</li>
+      <li><a href="https://marmelab.com/blog/2025/11/12/spec-driven-development-waterfall-strikes-back.html">Spec-Driven Development: The Waterfall Strikes Back</a> — Marmelab，2025-11-12。第 7 章七项缺陷批判的核心来源。读作者对 SDD 在团队协作、规格僵化、反馈延迟等具体失败模式的逐项论证；批判立场鲜明，适合作为反方锚点。</li>
+      <li><a href="https://yuvalyeret.com/blog/spec-driven-development-isnt-waterfall-unless-youre-using-it-that-way/">Spec-driven development isn't waterfall unless you're using it that way</a> — Yuval Yeret，2025 末。对 Marmelab 批判的反批评。读作者区分"工具的水瀑布化"与"实践的水瀑布化"那一段；是第 9 章争论段落的关键配对文本。</li>
+    </ul>
+
+    <h2>TDD：复兴与 AI 时代的测试</h2>
+
+    <p>这一组对应第 5 章和第 7 章 tautological tests 失败模式。Beck 访谈已在命题层列出，此处不再重复。Adamo Jr. 的文章与 e-Otter++ 论文构成"AI 生成测试的失效"这一主题的临床证据配对。</p>
+
+    <ul>
+      <li><a href="https://www.aihero.dev/skill-test-driven-development-claude-code">My Skill Makes Claude Code GREAT At TDD</a> — Matt Pocock，2025-11。读作者把 TDD 作为 Claude Code skill 而非 prompt 工程的具体实现；附录 A 工具图谱里相关条目的来源。配套的 <a href="https://github.com/mattpocock/skills">mattpocock/skills</a> 仓库可对照阅读。</li>
+      <li><a href="https://engineering.monday.com/coding-with-cursor-heres-why-you-still-need-tdd/">Coding with Cursor? Here's Why You Still Need TDD</a> — monday.com engineering，2025-09。读"80% problem"实验段落，以及"几乎正确的代码比明显错误的代码更难调试"这一临床观察；是 TDD 在 AI 编程时代不可替代性的工程经济学论证。</li>
+      <li><a href="https://davidadamojr.com/ai-generated-tests-are-lying-to-you/">AI-Generated Tests are Lying to You</a> — David Adamo Jr.，2025-10。第 7 章 tautological tests（同义反复测试）失败的核心来源。读作者对 AI 生成测试为何在覆盖率指标上看似良好、在缺陷捕获能力上接近为零的具体诊断。</li>
+      <li><a href="https://arxiv.org/abs/2508.06365">e-Otter++: Agentic Software Issue Resolution with LLMs</a> — Liu et al.，ICSE 2026（arXiv 2508.06365，2025-08）。读 63% fail-to-pass 数据点及其方法论段落；这是 AI agent 在真实 issue 解决场景里被确定性验证挡下来的量化证据，支撑第 5 章关于验证瓶颈的判断。</li>
+    </ul>
+
+    <h2>跨方法论的争论与历史背景</h2>
+
+    <p>这一组不在任何单一章节线上，而是为三套方法论的当代复苏提供历史与行业坐标。DHH 2014 年的"TDD is dead"是理解 TDD 复兴叙事的反向锚点；Stack Overflow 调查给出行业采用率的硬数据。</p>
+
+    <ul>
+      <li><a href="https://dhh.dk/2014/tdd-is-dead-long-live-testing.html">TDD is dead. Long live testing.</a> — David Heinemeier Hansson，2014-04。历史背景文献，不是 AI 编程时代的产物。读点在于理解 TDD 在 2014-2024 这十年间的舆论低点，以及这个低点为何在 AI 编程时代被反转。第 5、9 章的复兴叙事以此为反向坐标。</li>
+      <li><a href="https://survey.stackoverflow.co/2025/">Stack Overflow Developer Survey 2025</a> — Stack Overflow，2025。读 AI 工具采用率、测试实践、开发者态度等横切数据段；不依赖单一数字，而是用作行业基线对照。第 1 章关于 AI 编程已成为主流生产方式的判断以此调查为底层依据之一。</li>
+      <li><a href="https://www.linkedin.com/pulse/spec-driven-development-revenge-waterfall-bdd-taken-gojko-adzic-imquf">Spec Driven Development — revenge of Waterfall or BDD Taken to New Level?</a> — Gojko Adzic，2025 下半年。原文受 LinkedIn 登录限制，引用时仅取得搜索摘要。读点在于 Adzic 把 SDD 放回 BDD 谱系的做法：这是把 SDD 视为方法论演进而非厂商发明的关键视角，与第 4 章三层分类和第 9 章开放争论都直接相关。</li>
+    </ul>
+
+    <h2>引用规范的说明</h2>
+
+    <p>本附录列出的全部外部资料，其精确版本锚点（作者、日期、URL、archive.org 快照状态）统一登记在 <code>ANCHORS.md</code>。全书起草时间戳为 2026-06-25；工具生态时效性强，Spec Kit、Kiro、Claude Code 等发版后部分链接会失效或语义漂移，使用前请核对上游最新版本。书中未独立取得一手核对的资料，已在 <code>ANCHORS.md</code> 标注未取得快照的原因（平台限制、HTTP 403、登录墙等），读者追溯时请参照原说明。</p>
+
+    <div class="chapter-nav">
+      <a href="../appendix/B-glossary.html"><span class="nav-label">上一附录</span>B 术语对照</a>
+      <a href="../index.html"><span class="nav-label">返回封面</span>封面与阅读路径</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

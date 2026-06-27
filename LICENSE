@@ -1,0 +1,37 @@
+本书内容采用 知识共享 署名-非商业性使用-禁止演绎 4.0 国际许可协议
+(Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International,
+CC BY-NC-ND 4.0) 授权。
+
+一句话说明：你可以自由阅读、复制、转发本书；前提是保留原作者「极限工坊」
+的署名、不得用于商业目的、不得改编后再发布。
+
+你可以自由地：
+
+  共享 —— 在任何媒介以任何形式复制、转发本作品。
+
+惟须遵守下列条件：
+
+  署名 ——
+    转发或共享本书时，必须保留并清楚标注原作者「极限工坊」，并提供
+    指向本许可协议的链接。不得删除、隐藏或替换原作者署名，也不得以
+    任何方式暗示本作品由你或他人原创或为你背书。
+
+  非商业性使用 ——
+    不得将本作品用于商业目的（包括但不限于售卖、设置付费墙、随付费
+    产品或服务分发）。
+
+  禁止演绎 ——
+    不得对本作品进行修改、节选改写、再混合或二次创作后发布。仅可原样
+    转发完整作品。
+
+完整法律文本：
+https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.zh-hans
+许可协议摘要：
+https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans
+
+---
+
+例外：本仓库中的图表生成脚本 generate_figures.py 为示例代码，采用 MIT
+许可协议授权，可自由用于任何用途（含商业与演绎），无需署名约束。
+
+Copyright (c) 2026 极限工坊 (XP Workshop)

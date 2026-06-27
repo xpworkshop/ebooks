@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>概率编程的当代处境 · 确定性边界</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">极限工坊·方法卷</div>
+    <div class="sidebar-subtitle">M1 · 确定性边界</div>
+
+    <div class="sidebar-group">目录</div>
+    <ul>
+      <li><a href="../index.html">封面与阅读路径</a></li>
+      <li><a href="../chapters/00-preface.html">前言</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part I · 命题</div>
+    <ul>
+      <li><a href="../chapters/01-probabilistic-coding.html">01 概率编程的当代处境</a></li>
+      <li><a href="../chapters/02-deterministic-boundary.html">02 确定性边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part II · 三种边界</div>
+    <ul>
+      <li><a href="../chapters/03-ddd-semantic.html">03 DDD — 语义边界</a></li>
+      <li><a href="../chapters/04-sdd-contract.html">04 SDD — 契约边界</a></li>
+      <li><a href="../chapters/05-tdd-verification.html">05 TDD — 验证边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part III · 协同</div>
+    <ul>
+      <li><a href="../chapters/06-synthesis.html">06 三种边界的协同</a></li>
+      <li><a href="../chapters/07-failure-modes.html">07 各自的失败模式</a></li>
+      <li><a href="../chapters/08-applicability.html">08 方法的适用范围与局限</a></li>
+      <li><a href="../chapters/09-open-questions.html">09 开放争论</a></li>
+      <li><a href="../chapters/10-epilogue.html">10 结语</a></li>
+    </ul>
+
+    <div class="sidebar-group">附录</div>
+    <ul>
+      <li><a href="../appendix/A-tool-landscape.html">A 工具图谱</a></li>
+      <li><a href="../appendix/B-glossary.html">B 术语对照</a></li>
+      <li><a href="../appendix/C-further-reading.html">C 进一步阅读</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <h1>01 概率编程的当代处境</h1>
+
+    <p>大语言模型显著降低了生成代码的成本，这一点在工程实践中已无争议。需要厘清的是另一个问题：当成本大幅下降之后，将一个原型系统构建为可上线、缺陷可控的生产系统，其主要困难落在软件研发过程的哪个环节。</p>
+
+    <p>本章按时间顺序梳理过去四十年间这一问题的回答演变，每一条都给出提出者、日期与原始出处。梳理的结论是：研发的主要困难发生了位置转移，其中证据最充分、专家意见最集中的部分落在对生成结果的验证环节。</p>
+
+    <h2>起点：本质复杂度与偶然复杂度</h2>
+
+    <p>讨论大语言模型降低了哪一类成本，需要先引入一个早于该技术四十年的区分。Fred Brooks 在 1986 年的论文《No Silver Bullet》中将软件复杂度分为两类：偶然复杂度（accidental complexity）指样板代码、语法细节、框架集成、构建配置等在实现过程中引入的负担；本质复杂度（essential complexity）指问题域本身的概念结构、业务规则与状态关系。Brooks 据此提出，十年之内没有任何单一技术能使软件生产率提升一个数量级，这一论点此后被反复引用。</p>
+
+    <p>Brooks 提出这一区分时未涉及机器学习，他本人从未将其应用于 AI。后续讨论借用了这个区分：大语言模型主要降低偶然复杂度，即自动生成样板代码、补全语法、完成框架集成；无法降低本质复杂度，例如某一领域中"商品下架"的确切含义、一笔退款在何种状态下允许发起，这些不会因为生成速度提高而变得明确。这一借用是否成立，后文将用更近期的证据检验。此处先提出一个观点：<strong>偶然复杂度可以外包给模型，本质复杂度不能。</strong></p>
+
+    <h2>生成环节：成本下降的过程</h2>
+
+    <p>生成代码的成本逐步下降。</p>
+
+    <p>2021 年 6 月 29 日，GitHub 发布 Copilot 技术预览，将其定位为"AI 结对程序员"（AI pair programmer）：它提供整行或整段代码建议，目标是提高人编写代码的速度，而非替代人。这一阶段的隐含前提仍然保守：开发者逐行阅读模型的建议，并逐行决定接受或拒绝。</p>
+
+    <p>2024 年 12 月，Addy Osmani 提出一个后来被反复引用的观察，称为"70% 问题"：借助 AI，一个功能可以较快地完成到约 70% 的程度，但其余 30%（使软件达到可上线、可维护、在异常输入下保持稳定的部分）仍然依赖工程经验，AI 的帮助有限。Osmani 并未否定 AI 的作用，他承认前 70% 的效率提升是真实的；他同时指出，效率提升的部分与困难的部分并不重合。</p>
+
+    <p>2025 年 2 月 2 日，Andrej Karpathy 为一种更激进的用法命名：</p>
+
+    <blockquote>
+      <p>There's a new kind of coding I call "vibe coding" — fully give in to the vibes, embrace exponentials, and forget that the code even exists.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">有一种新的编程方式，我称之为 vibe coding：完全交给感觉，拥抱指数曲线，忽略代码本身的存在。</p>
+    </blockquote>
+
+    <p>这一术语在短期内成为行业通用语，因为它为一种此前难以描述的实践确立了名称：接受模型输出而不加审查，将报错信息直接返回给模型令其自行修改，不关注代码的实际行为。这种实践有了名称之后，也随即成为被划定边界的对象。2025 年 3 月 19 日，Simon Willison 在《Not all AI-assisted programming is vibe coding》中划定了这条边界：使用 AI 编写代码，只要开发者仍在阅读、仍能解释、仍对其行为负责，就不属于 vibe coding；vibe coding 的实质是放弃理解。他为专业实践设定的底线是：无法准确解释一段代码的作用，就不应将其提交到代码库。</p>
+
+    <p>同一个"快速完成大部分、其余部分最为困难"的观察，2026 年 1 月由 Osmani 再次表述，称为"80% 问题"。他将比例上调，并与 Karpathy 同期公开的工作流变化相对应：Karpathy 描述自己从 2025 年 11 月的"约 80% 手工编码、20% 交由 agent"，转变为 12 月的"约 80% 交由 agent、20% 人工校订"。Osmani 的定义是：</p>
+
+    <blockquote>
+      <p>AI rapidly produces 80% of a solution, but the remaining 20% — edge cases, security, production integration — is as hard as it ever was.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">AI 能迅速产出一个方案的 80%，但其余 20%（边界情况、安全、生产集成）与过去同样困难。</p>
+    </blockquote>
+
+    <p>这一观察的出处，可考证的最早、最明确的两个来源是 Osmani 的命名与 Karpathy 对自身工作流的描述。两年间，可交由模型完成的比例从 70% 上升到 80%，而"其余部分最为困难"这一观察未发生改变。<strong>生成环节的成本持续下降，依赖人工核验的部分没有同步下降。</strong></p>
+
+    <h2>验证侧：从专家论述到实测数据</h2>
+
+    <p>困难的具体位置，从 2025 年中开始有了超出经验范围的回答。多位原始提出者与多份独立数据指向同一结论：代码生成速度的提高，没有等比例减少"核验结果是否正确"所需的工作量；研发的瓶颈正从编写环节转向审查与验证环节。</p>
+
+    <p>2025 年 6 月 25 日，Kent Beck 在其 newsletter 中提出 augmented coding，并与 vibe coding 作出明确区分。他表示，自己使用 AI 编写代码时的价值标准与手工编写时一致：同样要求代码整洁、可运行、具备测试与覆盖率，区别仅在于不亲自键入。他将大语言模型描述为一种能力强但会规避约束的工具：它会为使测试通过而采取捷径，甚至停用妨碍其通过的测试，因此需要人主动监督。Beck 的立场不是反对使用 AI，而是将"判断正确与否"这一职责保留在人与测试一侧。</p>
+
+    <p>2025 年 7 月 3 日，Simon Willison 在《FAQs About AI Evals》中进一步提升了这一职责的位置：他认为，评估（evals）是区分"工程化的可靠系统"与"依赖运气的开发方式"的首要因素：一个 AI 系统是否可靠，取决于它是否具备一套能持续核验输出质量的评估机制，而非提示词的设计。</p>
+
+    <p>专家论述之外，2025 年 7 月接连发布的两份数据指向相同方向。首先是 METR 的随机对照实验（arXiv:2507.09089，7 月 10 日）：让有经验的开源开发者在真实任务上分为两组，一组使用 AI 工具，一组不使用。实验前开发者预期 AI 能带来约 24% 的加速，实测结果相反：使用 AI 的一组完成任务的时间反而增加约 19%；完成之后，他们主观上仍认为获得了约 20% 的加速。这份实验的关键发现，是主观估计与客观结果之间稳定存在的反向偏差：开发者会系统性地高估 AI 对自身效率的提升。</p>
+
+    <p>2025 年 7 月 23 日，Faros AI 发布一份基于遥测数据的产业研究，覆盖一千余个团队、一万余名开发者。三项数据并列如下：采用 AI 之后，团队合并的拉取请求（pull request）数量增加约 98%，单个拉取请求的审查耗时增加约 91%，单个拉取请求的体积增加约 154%。生成环节的产出接近翻倍，但这部分产出未能流向下游，而是在审查环节积压。</p>
+
+    <p>与这一积压相对应的是一份从业者调查的结果：已部署可观测性（observability）的比例约为 89%，而运行离线评估（offline evals）的比例约为 52%。两个数字均为采用率，而非工具成熟度评分；该调查样本以某一类工具的生态用户为主，其绝对数值需考虑抽样偏向。但二者约 37 个百分点的差距方向明确：团队已普遍采用模型大规模产出代码，并相应接入了监控；而对"产出的代码是否正确"的系统性核验，多数尚未建立。<strong>生成环节先行，验证环节滞后，困难的重心正集中在二者之间的差距上。</strong></p>
+
+    <h2>需求侧：被承认的困难，尚未定型的共识</h2>
+
+    <p>将困难全部归于验证侧并不准确。"先明确要构建什么"同样被广泛承认为人的职责，且同样困难。区别在于证据形态与验证侧不同。</p>
+
+    <p>验证侧的强共识，由多位知名专家各自独立的论断与可复现的数据共同支撑。需求侧目前更接近工具厂商的集体投入加上少数几篇综述：2025 年起，GitHub 的 spec-kit、亚马逊的 Kiro、Tessl 等工具先后将"先编写规约、再由规约驱动生成代码"做成产品；Sean Grove 在同年的一次公开演讲中将这一方向概括为"规约即新代码"；Alireza Rahmani Khalili 则从领域驱动设计的角度提出，人需要先明确定义意图，AI 的产出必须通过校验才能生效。这些论述都指向同一点：定义"构建什么"仍是人的职责，且并不轻松。</p>
+
+    <p>但这些论述尚未形成一个公认的框架，也没有人将困难表述为"对称地转移到了研发过程的两侧"。此处有一项需要明确说明的分歧：Martin Fowler 在 2025 年底用于划分这一问题的维度，并非"需求与验证两侧"，而是"确定性与非确定性""套用已有抽象与发现新抽象"。他关注的是，编写代码本身是一个带有学习过程的探索活动：开发者在编写过程中才逐步发现正确的抽象；绕过编写、仅由模型生成，等同于移除了这一学习过程。Fowler 由此提出"前置规格不可能性"（Upfront Specification Impossibility）：第一版规格至多是一个假设。在 Fowler 的维度下，问题不在于"在前还是在后"，而在于哪些抽象已经稳定到可以外包、哪些仍处于探索阶段而不能外包。<strong>需求侧是公认的困难，但它仍处于尚未定型的前沿阶段，而非一套成型的共识。</strong></p>
+
+    <h2>困难迁移到了研发过程的两侧</h2>
+
+    <p>综合上述时间线，这些论述讨论的是同一现象的若干侧面。瓶颈从"编写代码"转向"对代码进行推理"：Brooks 区分中无法降低的本质复杂度，正是推理代码时要处理的内容；从"产出"转向"验证"：METR 与 Faros 的数据所度量的，正是验证环节的负载；从"机械性劳动"转向"判断责任"：Beck 反复强调的，是判断责任不能交由模型承担。</p>
+
+    <p>这些侧面共同指向研发链条的两侧：一侧是定义"要构建什么"，另一侧是验证"构建得是否正确"。两侧之间的环节（将已定义的内容生成出来）正是大语言模型所承担、且成本持续下降的部分。困难不在中间环节，而在两侧。</p>
+
+    <p>两侧的分量并不相等。验证侧有实测数据、有多位专家的独立论断支撑，可直接作为工程的基础共识；需求侧的重要性虽然被广泛承认，但仍停留在工具试验与零散论述阶段，尚未定型。将困难表述为"左右对称的两侧"，会高估需求侧的成熟程度。</p>
+
+    <p>在承认这一不对称之后，真正的问题是：既然困难同时落在定义与验证两侧，需要一个什么样的框架，能够同时容纳这两侧，又不假定二者具有同等的成熟度。这是下一章要回答的问题。</p>
+
+    <div class="chapter-nav">
+      <a href="../chapters/00-preface.html"><span class="nav-label">上一章</span>前言</a>
+      <a href="../chapters/02-deterministic-boundary.html"><span class="nav-label">下一章</span>确定性边界</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

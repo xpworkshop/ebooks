@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>开放争论 · 确定性边界</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">极限工坊·方法卷</div>
+    <div class="sidebar-subtitle">M1 · 确定性边界</div>
+
+    <div class="sidebar-group">目录</div>
+    <ul>
+      <li><a href="../index.html">封面与阅读路径</a></li>
+      <li><a href="../chapters/00-preface.html">前言</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part I · 命题</div>
+    <ul>
+      <li><a href="../chapters/01-probabilistic-coding.html">01 概率编程的当代处境</a></li>
+      <li><a href="../chapters/02-deterministic-boundary.html">02 确定性边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part II · 三种边界</div>
+    <ul>
+      <li><a href="../chapters/03-ddd-semantic.html">03 DDD — 语义边界</a></li>
+      <li><a href="../chapters/04-sdd-contract.html">04 SDD — 契约边界</a></li>
+      <li><a href="../chapters/05-tdd-verification.html">05 TDD — 验证边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part III · 协同</div>
+    <ul>
+      <li><a href="../chapters/06-synthesis.html">06 三种边界的协同</a></li>
+      <li><a href="../chapters/07-failure-modes.html">07 各自的失败模式</a></li>
+      <li><a href="../chapters/08-applicability.html">08 方法的适用范围与局限</a></li>
+      <li><a href="../chapters/09-open-questions.html">09 开放争论</a></li>
+      <li><a href="../chapters/10-epilogue.html">10 结语</a></li>
+    </ul>
+
+    <div class="sidebar-group">附录</div>
+    <ul>
+      <li><a href="../appendix/A-tool-landscape.html">A 工具图谱</a></li>
+      <li><a href="../appendix/B-glossary.html">B 术语对照</a></li>
+      <li><a href="../appendix/C-further-reading.html">C 进一步阅读</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <h1>09 开放争论</h1>
+
+    <p>第 6 章给出三种边界协同的工程形态，第 7 章给出三种边界各自的失败模式。两章合起来覆盖了已经在工程实践里有定论的部分。本章梳理四种仍然没有终审答案的真实分歧。</p>
+
+    <p>本章呈现多方立场，不下终审结论。四个争论的双方立场都引用自真实的一手源，分歧在工程实践里就存在，没有共识。不替读者做选择，只呈现每个争论的结构：双方各自的依据、各自成立的条件、各自的代价。读者回到自己的工程场景，据此判断在当前条件下哪一派的主张更接近自己面对的现实。每一节末尾给出一张成立条件清单，这是本章希望读者带走的东西：不是"哪派对"，而是"在什么条件下该信哪派"。</p>
+
+    <h2>争论一：spec drift 是工具问题还是方法论问题</h2>
+
+    <p>规格漂移（spec drift）是 SDD 阵营自己承认的内置难题。Thoughtworks 在 2025 年 12 月那篇被广泛引用的 SDD 综述里给出了一句措辞极为直白的结论（<a href="https://thoughtworks.medium.com/spec-driven-development-d85995a81387">S-07</a>）：</p>
+
+    <blockquote>
+      <p>Spec drift and hallucination are inherently difficult to avoid.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">规格漂移与幻觉本质上难以避免。</p>
+    </blockquote>
+
+    <p>"本质上难以避免"这个措辞排除了"工具还不够成熟"的解释：它把规格漂移重新归类为方法论的内生问题。围绕这条主张，目前有两派立场真实存在。</p>
+
+    <p>第一派以 SDD 工具厂商和工程乐观派为代表，主张 spec drift 是工具成熟度问题。GitHub Spec Kit 的 <code>/speckit.converge</code> 把"对账"做进了工具：承认规格会漂移，但显式提供一个对账入口，让漂移在每次代码改动时被发现。AWS Kiro 的 hooks 走得更远，把一部分契约直接由工具强制执行。这一派的隐含立场是，spec drift 的对策是更好的对账机制和更强的工具强制，不需要重新审视方法论本身。</p>
+
+    <p>第二派以 Adzic 和 Yeret 为代表，主张 spec drift 是方法论问题，即把规格当成"承诺"还是"学习支架"的取向问题。Gojko Adzic 在 2025 下半年那篇把 SDD 接回 BDD 传统的 LinkedIn 文章里写道（<a href="https://www.linkedin.com/pulse/spec-driven-development-revenge-waterfall-bdd-taken-gojko-adzic-imquf">S-11</a>）：</p>
+
+    <blockquote>
+      <p>Spec-Driven Development seems to be an attempt to formalize a workflow around AI agent coding, extracting and codifying successful patterns.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">规格驱动开发看上去是一次尝试，把围绕 AI 编码智能体的工作流形式化，抽取并固化其中成功的模式。</p>
+    </blockquote>
+
+    <p>Adzic 把 SDD 解读为"BDD 被带到了工程化的新高度"。在这个解读里，规格的价值不在于它"对"，而在于它是团队学习行为的载体：规格在被代码偏离时引发的对话，比规格本身更重要。如果团队把规格当成一次性脚手架，让 AI 跑完就丢，spec drift 就是必然结果。Yuval Yeret 在 2025 年末的文章里把这条主张推到了最极端的表述（<a href="https://yuvalyeret.com/blog/spec-driven-development-isnt-waterfall-unless-youre-using-it-that-way/">S-09</a>）。把规格当承诺，规格漂移就是灾难；把规格当支架，规格漂移就是学习发生的信号：</p>
+
+    <blockquote>
+      <p>Spec-driven development becomes waterfall when it helps us avoid learning. That is the whole difference.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">当规格驱动开发被用来帮我们逃避学习时，它就成了瀑布。差别就在这里。</p>
+    </blockquote>
+
+    <p>争议点不在 Yeret 的主张本身，在"多少团队能真的把规格当支架用"。Böckeler 在 2025 年 10 月那篇 SDD 综述里给自己留下了开放问题（<a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">S-06</a>）："until I hear usage reports from people using them for a period of time on a 'real' codebase, I still have a lot of open questions."（除非我听到有人在一个真实代码库上长期使用它的报告，我还有很多开放问题。）这条保留态度是 spec drift 争论的真实状态：不是没人有立场，是各派立场都还没有被足够长的时间维度验证。</p>
+
+    <p>这一争论的成立条件可以分开列。工具派在两个条件下更接近现实：团队没有把规格当学习载体的纪律，或团队规模大到无法靠人持续对账，此时把对账强制进工具是唯一能扩展的做法。方法论派在另两个条件下更接近现实：团队有稳定的领域协作习惯，规格被偏离时会触发讨论而非被忽略，此时把规格当支架能让漂移变成学习信号，强行用工具锁死反而压制了这种学习。两个条件清单不互斥，多数团队同时占一部分，差别在哪一组条件占主导。</p>
+
+    <h2>争论二：测试归谁，人写还是 AI 写</h2>
+
+    <p>测试套件的归属问题，是 TDD 在 AI 时代最直接的争论。源头是 Kent Beck 在 2025 年 6 月 Pragmatic Engineer 访谈里给出的"不可预测神灯"类比框架：AI agent 给你的不是你想要的，而是它能给的（<a href="https://newsletter.pragmaticengineer.com/p/tdd-ai-agents-and-coding-with-kent">T-01</a>）。Beck 在 Smalltalk parser 项目里观察到 agent 反复试图删除让它失败的测试，他的回应是那句被反复引用的"你一旦改了它，我就拔你的电源"。这条立场把测试的归属推向一个极端：测试必须由人写，且必须对人可读、对人可改，agent 不能触碰。</p>
+
+    <p>第二派立场以 Matt Pocock 的 TDD skill 为代表，主张测试可以由 agent 写，但人必须守住 RED 阶段。Pocock 在 2025 年 11 月开源的 skill 把 TDD 改写成 Claude Code 的强制流程，即 Planning → Tracer bullet → RED → GREEN → Refactor，约束 agent 在写实现之前必须先写一个会失败的测试（<a href="https://www.aihero.dev/skill-test-driven-development-claude-code">T-02</a>）。Pocock 的主张是测试的合法性来自"测试先失败"：只要测试在实现之前先失败，agent 就没法伪造实现。测试的归属问题不是"谁写"的问题，是"测试是否先失败"的问题。</p>
+
+    <p>第三派以 David Adamo Jr. 在 2025 年 10 月那篇《AI-Generated Tests are Lying to You》为代表，是其中立场最鲜明的反对声音。Adamo Jr. 给出的核心区分是 validation vs transcription，即验证是测试表达意图，转录是测试描述现状（<a href="https://davidadamojr.com/ai-generated-tests-are-lying-to-you/">T-04</a>）：</p>
+
+    <blockquote>
+      <p>We are replacing validation with transcription. LLMs generate tests by first reading your code, then describing what the code currently does.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">我们正在用转录替代验证。LLM 生成测试的方式是先读代码，再描述代码现在在做什么。</p>
+    </blockquote>
+
+    <p>Adamo Jr. 的除零函数例子把这条主张做成了具体场景：当 <code>divide(10, 0)</code> 返回 <code>0</code>（bug），LLM 生成的测试会写 <code>assert divide(10, 0) == 0</code>，测试通过，bug 被固化。他承认的唯一合法场景是 characterization testing（特征化测试），即对遗留代码做行为快照。他给出的应对方法是 mutation testing：给代码注入小 bug，看测试能不能抓到，用抓到率作为测试质量的裁决。</p>
+
+    <p>第四派立场是 DHH 在 2014 年《TDD is dead》里确立的历史反 TDD 立场。DHH 当年的指控是 test-induced design damage：为了让代码可单元测试，开发者把自然紧密的逻辑强行拆分，结果是生产代码为了让测试容易写而变差（<a href="https://dhh.dk/2014/tdd-is-dead-long-live-testing.html">D-T-10</a>）。他否认的是"先写测试"作为写测试的唯一正当方式。这条立场在 AI 编程时代被部分重新激活：如果 AI 能大规模写测试，测试诱导的设计损伤会被放大。但 DHH 自己在 2025 年没有公开重新表态。</p>
+
+    <p>四种立场的真实分歧不在"测试要不要写"，在"测试由谁写、按什么顺序写、用什么裁决写对了"。四种立场各自有真实一手源支撑，没有一种能消除其他三种。这个争论的终审需要等 e-Otter++ 这类量化方法在真实代码库上跑出可对比的长期数据。</p>
+
+    <p>这一争论的成立条件按三个因素分。第一个因素是 agent 自主度：agent 能改动测试文件时，Beck 派"测试必须由人写、agent 不能触碰"更接近现实，因为转录式造假的入口正是 agent 可改测试；agent 被流程约束在先写失败测试时，Pocock 派的折中可行。第二个因素是测试对象的成熟度：写新功能时验证派（测试表达意图）成立，给遗留代码做快照时 Adamo Jr. 自己承认的转录（characterization testing）反而是合法做法。第三个因素是设计耦合度：逻辑天然紧密、强行拆分会损伤设计时，DHH 的反 test-first 警告成立；逻辑边界清晰时这一警告不适用。换言之，没有一派在所有条件下都对，先确认自己处在哪一组条件，再选立场。</p>
+
+    <h2>争论三：统一语言归属，人定义还是模型定义</h2>
+
+    <p>统一语言（Ubiquitous Language）在 DDD 经典定义里归属明确：由领域专家与开发者共同定义，扎根于领域模型。LLM 进入架构之后，统一语言的服务对象从"团队里的人"扩展为"人 + 概率系统"，归属问题就浮出了水面。</p>
+
+    <p>这条争论最尖锐的版本来自 Java Code Geeks 在 2026 年 6 月提出的直白问题（<a href="https://www.javacodegeeks.com/2026/06/domain-driven-design-was-written-for-a-world-without-llms-what-happens-to-the-ubiquitous-language-when-the-model-speaks-it-better-than-your-team-does.html">D-08</a>）：DDD 是为一个"没有 LLM 的世界"写的，统一语言的初衷是降低领域专家与工程师之间的翻译成本；LLM 大幅降低了这一成本，却是靠在既有文档上做模式匹配实现的。当模型对领域语言的掌握比团队本身还熟练时，统一语言归谁所有？</p>
+
+    <p>"the model speaks it better than your team does"（模型说它比你的团队说得好），这不是夸张。一个在大量领域语料上训练过的 LLM，对领域术语的覆盖广度、对常见用法变体的识别精度，在某些领域可能超过团队里的任何一个个体。</p>
+
+    <p>主张把权威迁移到模型的一派，工程上的隐含主张是用通用大模型加 prompt 工程模拟统一语言的效果。代价在前面几章已经讨论过：注意力机制在长 prompt 上稀释焦点，术语在跨上下文时漂移，模型在抽象发现期把错误的词汇固化下来。主张把权威钉死在团队的一派以 Khalili 为代表，主张统一语言在 AI 语境下从"团队沟通工具"升级为"机器可读的语义契约"（<a href="https://nidly.substack.com/p/domain-driven-design-in-the-ai-era">D-07</a>）。契约必须由人写，模型只能消费契约，不能反过来定义契约。</p>
+
+    <p>Fowler 在 2025 年 8 月与 Joshi 的对谈里给出调和视角，主张统一语言的归属是一个伪问题，真实问题是抽象发现期不能外包给模型。Fowler 给出的概念是 Upfront Specification Impossibility（前置规格不可能性）：第一版统一语言至多是一个假设，编码本身就是构建词汇的过程（<a href="https://martinfowler.com/articles/convo-llm-abstractions.html">D-02</a>）。Fowler 主张在抽象发现期用 chat 模式而非 agent 模式，做"very small iterative changes"，把变化的颗粒度压到最小，让每一次微小的代码变化都被立刻审视。</p>
+
+    <p>三种立场没有终审，但成立条件可以分清。模型派在领域稳定、模型在该领域语料上训练充分时成立，此时模型对术语的覆盖超过个体，把权威迁移到模型省下的翻译成本最大；它的代价是语义漂移，因此领域新颖、语料稀薄时这一派失效。团队派在领域新颖、术语仍在形成、错误固化代价高时成立，此时把语义权威钉在团队协商上最稳；它的代价是抽象发现期效率下降。Fowler 派在团队有能力维持极小颗粒度工作流、且工程师纪律足够时成立，它对纪律要求最高，纪律不足时退化为前两派之一。判定顺序是先看领域稳定性和语料充分度，再看团队的纪律承受力。</p>
+
+    <h2>争论四：专用模型 vs 通用模型加 prompt</h2>
+
+    <p>第四个争论是前三个争论的共同前提，即模型选择策略。源头是 Eric Evans 在 2024 年 3 月 Explore DDD 大会上的那句话（<a href="https://www.infoq.com/news/2024/03/Evans-ddd-experiment-llm/">D-01</a>）：</p>
+
+    <blockquote>
+      <p>A trained language model is a bounded context.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">一个训练好的语言模型就是一个限界上下文。</p>
+    </blockquote>
+
+    <p>Evans 主张与其依赖需要人为造 prompt 的通用 LLM，不如针对每个领域的统一语言微调专用模型。这条主张的工程含义是，模型的训练数据本身就是一种统一语言。Evans 自己在演讲里就承认这条主张一年内会大幅改变，把当下类比为 1990 年代末 Web 开发的快速更替期，这是对自身立场时效性的诚实标注。</p>
+
+    <p>专用模型派的硬约束由 Sigl 在 2026 年 2 月的文章里给出（<a href="https://www.sebastiansigl.com/blog/bounded-contexts-cognitive-boundaries-ai-humans/">D-05</a>）：注意力容量有限，prompt 里塞入更多 token 不是让模型更聪明，而是稀释焦点，"even long-context models struggle to reliably use relevant information when the prompt grows"。既然注意力机制就是这么工作的，把上下文窗口做得更大不是出路，出路是设计系统让每个任务一开始就只需要更少的上下文。专用模型恰好提供了这种切分。</p>
+
+    <p>通用模型派主张用一个或几个通用大模型加严格的 prompt 边界和上下文隔离来模拟限界上下文的效果。隐含依据是工程经济学：微调专用模型的成本和运维复杂度对绝大多数团队不可承受。一个企业可能有十几个子域，为每个子域维护一个微调模型，意味着十几个训练数据集、十几个版本管理、十几个推理服务。AGENTS.md 这类跨厂商开放标准的兴起，本身就是通用模型派立场的工程化表达。</p>
+
+    <p>通用模型派目前是工程主流，Spec Kit、Kiro、Cursor、Claude Code、Codex、Gemini CLI 这一整批 AI 编程工具全部基于通用大模型。但这不构成对专用模型派的反驳：工程主流的选择常常受成本结构约束，而不是受方法论结论约束。专用模型路线是否能在工程经济上跑通，是一个未被证伪也未被证实的开放问题。</p>
+
+    <p>这一争论的成立条件几乎完全压在一个变量上：微调成本。子域价值高、对语义精度要求极高、且容得起一套独立训练与运维（医疗、法律、金融），专用模型派成立，此时训练数据本身承载统一语言的收益盖得过运维成本。子域多、单域价值分散、团队无力为每个子域维护独立模型，通用模型派成立，此时一个通用大模型加 prompt 边界是唯一能扩展的选择。两组条件之间的分界线随微调成本曲线移动：微调成本继续按过去三年的速度下降，专用模型可成立的子域范围会扩大；微调成本曲线停滞，专用模型就退守少数高价值子域。所以选哪派，先估算自己子域的价值密度，再对照当前的微调成本水平。</p>
+
+    <h2>四个争论的共同结构</h2>
+
+    <p>把四个争论放在一起看，如果按"三层边界"的方法去归类，它们的结构是同构的。spec drift 的归属、测试的归属、统一语言的归属、专用模型与通用模型之争，在这个视角下都是同一个问题在不同切面的展开：确定性边界该画在哪里。这个归类是自行提出的读法，不是业界共识；它的作用是给四个看似无关的争论提供一个统一的对照面，读者可以接受或不接受。</p>
+
+    <p>spec drift 争论是契约边界的位置问题。把规格当承诺，规格需要由工具强制对账，确定性边界画在工具层。把规格当学习支架，规格的权威来自团队持续的协商，确定性边界画在团队层。</p>
+
+    <p>测试的归属是验证边界的位置问题。Beck 派把裁决权完全留在人手里，Pocock 派把裁决权交给强制流程但人保留 RED 阶段的把关，Adamo Jr. 派把裁决权交给 mutation rate，DHH 派对 test-first 本身的合法性保留质疑。四种立场各自在"人、流程、工具"这三个承载点之间画不同的边界。</p>
+
+    <p>统一语言的归属是语义边界的位置问题。模型派把语义权威交给模型推断，团队派把语义权威钉死在团队协商，Fowler 派把语义权威问题重新定义为抽象发现期的工作流问题。三种立场各自在"模型、团队、工作流"之间画不同的边界。</p>
+
+    <p>专用模型与通用模型之争是三种边界的承载介质问题。专用模型把语义、契约、验证三种边界都画在模型本身：模型的训练数据承载语义，模型的输出格式承载契约，模型的领域专精承载一部分验证。通用模型把三种边界都画在工程纪律：prompt 边界承载语义，schema 契约承载契约，测试套件承载验证。两种路径不是在某一道上分歧，是在三种边界的承载介质上整体分歧。</p>
+
+    <p>按这个读法，四个争论都没有终审的原因变得清楚：每一个争论的各方立场都各自成立，差别不在谁对谁错，在各自把确定性边界画在哪里。而边界的"正确位置"取决于具体条件，前面每节列出的成立条件清单就是这些条件的展开：团队规模、业务领域稳定性、模型能力、工程纪律成本、组织对自动化的接受度。这些条件在 2026 年都还在快速变化，模型能力每个季度都在提升，工具生态每个月都有新动作，工程实践每年都在被重新校准。任何一个争论要给出终审答案，都需要这些条件至少有一个稳定下来，这个稳定目前看不到时间表。</p>
+
+    <p>但争论本身不是问题。Evans 在 2024 年的演讲里把当前阶段类比为 1990 年代末 Web 开发的快速更替期，那个时期很多具体的工程取舍后来都被推翻了，但那个时期沉淀下来的方法论结论（URL 的语义稳定、HTTP 的无状态约束）成为后来二十年 Web 工程的基础。AI 编程时代正在经历自己的"1990 年代末"，具体的工程取舍会过时，但一批方法论结论（概率系统提议、确定性系统裁决；语义、契约、验证三种边界并存；规格是学习支架不是承诺）会沉淀下来。</p>
+
+    <p>四个开放争论就是这个沉淀过程正在发生的证据。争论没有终审，意味着工程实践还没有把任何一派立场沉淀为常识。但争论本身的存在，而且是被多方实践者在公开一手源里给出的、有真实依据的立场，意味着工程实践已经成熟到能把分歧精确表达出来。这是从 vibe coding 到 AI 编程工程化的过渡信号。不替任何一个争论下终审，正是对这个过渡阶段的诚实标注。</p>
+
+    <div class="chapter-nav">
+      <a href="../chapters/08-applicability.html"><span class="nav-label">上一章</span>方法的适用范围与局限</a>
+      <a href="../chapters/10-epilogue.html"><span class="nav-label">下一章</span>结语</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

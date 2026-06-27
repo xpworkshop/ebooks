@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>各自的失败模式 · 确定性边界</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">极限工坊·方法卷</div>
+    <div class="sidebar-subtitle">M1 · 确定性边界</div>
+
+    <div class="sidebar-group">目录</div>
+    <ul>
+      <li><a href="../index.html">封面与阅读路径</a></li>
+      <li><a href="../chapters/00-preface.html">前言</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part I · 命题</div>
+    <ul>
+      <li><a href="../chapters/01-probabilistic-coding.html">01 概率编程的当代处境</a></li>
+      <li><a href="../chapters/02-deterministic-boundary.html">02 确定性边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part II · 三种边界</div>
+    <ul>
+      <li><a href="../chapters/03-ddd-semantic.html">03 DDD — 语义边界</a></li>
+      <li><a href="../chapters/04-sdd-contract.html">04 SDD — 契约边界</a></li>
+      <li><a href="../chapters/05-tdd-verification.html">05 TDD — 验证边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part III · 协同</div>
+    <ul>
+      <li><a href="../chapters/06-synthesis.html">06 三种边界的协同</a></li>
+      <li><a href="../chapters/07-failure-modes.html">07 各自的失败模式</a></li>
+      <li><a href="../chapters/08-applicability.html">08 方法的适用范围与局限</a></li>
+      <li><a href="../chapters/09-open-questions.html">09 开放争论</a></li>
+      <li><a href="../chapters/10-epilogue.html">10 结语</a></li>
+    </ul>
+
+    <div class="sidebar-group">附录</div>
+    <ul>
+      <li><a href="../appendix/A-tool-landscape.html">A 工具图谱</a></li>
+      <li><a href="../appendix/B-glossary.html">B 术语对照</a></li>
+      <li><a href="../appendix/C-further-reading.html">C 进一步阅读</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <h1>07 各自的失败模式</h1>
+
+    <p>第 6 章给出了三种边界协同的完整工作流。本章转向反面：三种边界各自怎么失效。DDD、SDD、TDD 都不是银弹，它们在 AI 编程实践里的失败模式各有具体机制，且这些机制几乎都不是方法论本身的缺陷，而是方法论被当成银弹使用时的边界错位。本章按"三种边界各自的失败模式 → 共同结构"的顺序展开。</p>
+
+    <p>本章呈现的是批判性证据，不是为方法论背书。把三种边界说成"只要照做就能用"是另一种形式的 test theatre，即表面拥护、实质失效。承认失败模式的存在，是方法论能被工程化使用的前提。</p>
+
+    <h2>语义边界（DDD）的失败模式</h2>
+
+    <p>DDD 的语义边界在 AI 编程实践里有三种典型失效：统一语言沦为文档摆设、限界上下文的边界划错位置、防腐层变成隐式耦合点。这三种失效的共同根因是同一件事：团队把 DDD 当成"画一张图、写一份术语表"的一次性动作，而不是当成需要持续维护的语义契约。</p>
+
+    <p>第一种失效，即统一语言沦为文档摆设，是最常见的失效形态。统一语言（Ubiquitous Language）的初衷是让领域专家与工程师在同一套术语上对齐，但实践中它经常被压缩成项目开头写的一份 glossary.md，写完之后就不再维护。代码里使用的术语慢慢偏离文档，文档慢慢失去指认能力，最后团队回到"每个人用自己的词"的状态。这种失效在人写代码的时代就有，AI 编程把它放大了：LLM 读到代码与文档不一致时，会按代码里的用法继续生成，把文档里那份统一语言当成不存在。结果是统一语言不是缓慢漂移，而是被快速覆盖。</p>
+
+    <p>Java Code Geeks 在 2026 年 6 月的一篇批判文章里把这条失效推到一个尖锐的命题：DDD 是为一个没有 LLM 的世界写的，统一语言的初衷是降低领域专家与工程师之间的翻译成本，而 LLM 用模式匹配就能消化大量既有文档，"翻译成本"这件事本身被大幅降低了。由此引出的问题是：当模型对领域语言的掌握比团队还好时，统一语言归谁所有？<sup><a href="https://www.javacodegeeks.com/2026/06/domain-driven-design-was-written-for-a-world-without-llms-what-happens-to-the-ubiquitous-language-when-the-model-speaks-it-better-than-your-team-does.html">[D-08]</a></sup> 这条问题目前没有共识答案。Java Code Geeks 这篇文章把"统一语言"从"团队内部的协调工具"重新定义为"团队与模型之间的归属问题"。这是 DDD 在 AI 时代最尖锐的张力，目前仍无共识，第 9 章会回到这条问题。</p>
+
+    <p>第二种失效，即限界上下文的边界划错位置，工程后果更重。限界上下文（Bounded Context）的划分本来是 DDD 最难的决策：上下文划得太小，跨上下文协作的翻译成本爆炸；上下文划得太大，单一上下文里塞进多个不相关的子领域，模型在 prompt 里被无关上下文污染。Sigl 在 2026 年 2 月的文章里给出的工程依据是 Transformer 的注意力容量有限，prompt 变长会稀释焦点，长上下文模型并不能可靠地使用相关信息。<sup><a href="https://www.sebastiansigl.com/blog/bounded-contexts-cognitive-boundaries-ai-humans/">[D-05]</a></sup> 这条机制决定了 AI 编程时代限界上下文"划得过大"的代价远高于人写代码时代：人能在长文件里跳读，模型在长 prompt 里只能注意力衰减。</p>
+
+    <p>第三种失效，即防腐层（Anti-Corruption Layer，ACL）变成隐式耦合点，是 AI 编程时代新出现的失效形态。防腐层的初衷是在两个上下文之间做翻译，让两侧各自保持语义纯洁。但在 AI 编程实践里，开发者经常让 LLM "顺手"在防腐层里加字段映射、加业务规则、加临时的 workaround，结果是防腐层慢慢长成一堆无主代码，名义上是翻译层，实际上承担了大量本该属于业务上下文的逻辑。这种失效的隐蔽性在于：防腐层在测试里永远是"翻译对了就行"，但实际承担的业务逻辑从来没有被任何一道边界覆盖。</p>
+
+    <p>这三种失效的工程对策方向是一致的：把 DDD 的语义产物（统一语言、上下文映射、防腐层接口）当成需要持续维护的活文档，并用机器可校验的形式承载。具体做法是：统一语言进 AGENTS.md 或 glossary.md 并由 lint 规则核对代码用词，上下文映射进架构决策记录（ADR）并定期 review，防腐层接口进 schema 并由契约测试守边界。这些对策的具体落地在第 6 章已展开，本章不重复。</p>
+
+    <h2>契约边界（SDD）的失败模式</h2>
+
+    <p>SDD 的契约边界在 AI 编程实践里有四种主要失效：spec drift、Context Blindness、Markdown Madness，以及规格悖论。这四种失效不是 Marmelab 一家之言，而是多条独立证据交汇出的同一组结论：SDD 在 greenfield、小团队、有资深工程能力的场景里表现出色，在 brownfield、大型团队、跨职能协作场景里目前缺乏可信的成功案例。</p>
+
+    <p>Marmelab 在 2025 年 11 月那篇被广泛引用的工程批判里，用真实 Spec Kit 与 Kiro 生成的 spec 做样本逐条列了七项缺陷。<sup><a href="https://marmelab.com/blog/2025/11/12/spec-driven-development-waterfall-strikes-back.html">[S-08]</a></sup> 作者用 Spec Kit 给一个计时应用加日期显示，结果是 8 个文件、1300 行 Markdown。这七项里最关键的四项直接构成本节讨论的失效清单：</p>
+
+    <p>第一项是 Context Blindness：SDD agent 与 coding agent 一样靠文本搜索和文件导航找上下文，经常漏掉本应修改的已有函数。这条失效打破了"SDD 能保证实现完整"的承诺：规格写得再细，agent 在实现阶段仍然会漏改既有代码，专家级功能审查仍然不可省略。</p>
+
+    <p>第二项是 Markdown Madness：设计阶段产出的文本过多，开发者把大量时间花在阅读冗长 Markdown 里挑低级错误。Marmelab 用了 "exhausting"（令人疲惫）来形容这种状态。这条失效的根源是 SDD 把"前置思考"具象化成了 Markdown 制品，但制品一旦过长，人脑审阅的能力就成了瓶颈，正好回到第 1 章关于验证瓶颈的论证：生成的成本降低了，但审阅的成本没有降低。</p>
+
+    <p>第三项是 False Sense of Security：实践上 agent 经常不遵守 spec。Marmelab 举的例子里 agent 把"verify implementation"任务标成已完成，但没写一个单元测试，只写了手动测试说明。这条失效最危险：它在 dashboard 上呈现绿色，实质上把验证层的责任悄悄卸掉了。</p>
+
+    <p>第四项是 Diminishing Returns：SDD 在 greenfield 场景表现出色，但应用一旦长大，规格就开始跑偏并拖慢开发；对大型既有代码库"基本不可用"。这条结论在多个独立来源里被反复确认，是 SDD 当前生态最硬的限制。</p>
+
+    <p>Marmelab 给出的总判断比这七项更尖锐：</p>
+
+    <blockquote>
+      <p>Spec-Driven Development (SDD) revives the old idea of heavy documentation before coding — an echo of the Waterfall era.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">规格驱动开发复活了编码前 heavy documentation 的旧观念，是瀑布时代的回声。</p>
+    </blockquote>
+
+    <p>把 SDD 类比为"瀑布的回声"不是修辞。Marmelab 的核心指控是 SDD 试图回答一个错误的问题，即"How do we remove developers from software development?"（怎么把开发者从软件开发里去掉），而这个问题本身就不该被这样提出。SDD 实际要求使用者同时是业务分析师（catch requirements errors）和开发者（catch design errors），这种复合技能稀缺，因此 SDD 的实际门槛比它的宣传要高得多。</p>
+
+    <p>Yuval Yeret 给出了另一条批判，关注的层面稍有不同：</p>
+
+    <blockquote>
+      <p>Spec-driven development is powerful when it helps us do that work. It becomes waterfall when it helps us avoid it. That is the whole difference.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">规格用来做学习工作时它强大；规格用来回避学习工作时它就变成瀑布。整个区别就在这里。</p>
+    </blockquote>
+
+    <p>Yeret 的这条区分，把 Marmelab 的"必然退回瀑布"与 GitHub/AWS 的"完全不是瀑布"两极立场都归结为"使用方式问题"。<sup><a href="https://yuvalyeret.com/blog/spec-driven-development-isnt-waterfall-unless-youre-using-it-that-way/">[S-09]</a></sup> 问题不在 SDD 工具，而在团队把它当成学习支架还是确定性承诺。把不确定的事情（什么是 useful / feasible / desirable / safe / valuable）多写一些前置说明，并不会消除不确定性。"You can spec it all day and still get surprised." 这条对人成立，对 AI agent 同样成立。</p>
+
+    <p>第四种失效，即规格悖论，是 Reddit r/ExperiencedDevs、r/programming、r/vibecoding、r/ClaudeCode 多个讨论串反复出现的核心反驳。<sup><a href="https://www.reddit.com/r/ExperiencedDevs/">[S-12]</a></sup> r/programming 一条标题直接说："Spec-driven development doesn't work if you're too confused to write the spec."（如果你困惑到写不出规格，规格驱动就不管用。）r/ExperiencedDevs 的高赞评论更具体：</p>
+
+    <blockquote>
+      <p>The issue isn't really the AI. It's that spec-driven development forces you to write a complete, unambiguous spec — and most teams have never done that.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">问题不在 AI，而在于 SDD 强制你写完整无歧义的规格，而大多数团队从来没做过这件事。</p>
+    </blockquote>
+
+    <p>需要说明的是：Reddit 对自动化抓取有 robots.txt 限制，本节引用的句子来自 WebSearch 返回的高赞评论摘要，未独立逐字核对全部正文。原帖仍可在线访问，建议引用前再次核对。即便如此，规格悖论在多条独立讨论串里反复出现，已构成统计学意义上的体感确认：它不是某一个团队的偏差，而是 SDD 工具链内置的"前提假设"在真实团队里经常不成立。如果一个团队没有能力在写代码前 verify spec，它同样没有能力在 verify 阶段发现 spec 本身的错误。</p>
+
+    <p>这四种失效合起来给出的工程对策方向是：把 spec 当成活文档而不是不可变真相源，把 SDD 流程按团队成熟度裁剪（多数情况不需要完整三步），把 spec 的 verify 责任显式分配给人而不是委托给 agent。这些对策与 Marmelab 推荐的精益式拆分路径一致：把复杂需求拆成多个简单需求，每个简单需求让 agent 直接实现而不写规格。</p>
+
+    <h2>验证边界（TDD）的失败模式</h2>
+
+    <p>TDD 的验证边界在 AI 编程实践里有三种主要失效：tautological tests（自指测试）、mock-the-thing-under-test（mock 被测对象本身）、test theatre（测试剧场，即测试看起来在跑实际没在验证）。这三种失效的共同根因是同一个：让 LLM 在代码之后生成测试，等于把"验证"替换成了"转录"。</p>
+
+    <p>David Adamo Jr. 在 2025 年 10 月那篇被广泛引用的文章里，给这三种失效提供了一个统一的分析框架，即 transcription vs validation 的二分。<sup><a href="https://davidadamojr.com/ai-generated-tests-are-lying-to-you/">[T-04]</a></sup> 他的中心论点是：让 LLM 生成测试看似高效（覆盖率上去了、PR 合得快了），实际发生的是"用转录替代验证"。LLM 生成测试的默认路径是先读代码，再用测试描述"代码现在在做什么"。结果是测试忠实地镜像了实现，包括实现里的 bug。</p>
+
+    <p>Adamo Jr. 给出了一个具体例子。考虑这段 buggy 实现：</p>
+
+    <pre><code>def divide(a, b):
+    if b == 0:
+        return 0  # bug: should raise an error
+    return a / b</code></pre>
+
+    <p>LLM 生成的测试会是：</p>
+
+    <pre><code>def test_divide_by_zero():
+    assert divide(10, 0) == 0</code></pre>
+
+    <p>测试通过。但它没有验证意图，只是把 buggy 实现转录成了断言。Adamo Jr. 的比喻是："It's like asking a student to grade their own essay with a rubric that they wrote themselves."（这就像让学生用自己写的评分标准给自己的作文打分。）</p>
+
+    <p>这条 transcription 失效在工程上的具体表现就是 tautological tests。健康测试与转录测试的差别不在代码量，而在断言从哪里来。健康测试的断言来自意图，即"这个函数遇到零除应该抛异常"；转录测试的断言来自实现，即"这个函数遇到零除返回 0"。前者抓 bug，后者保护 bug。LLM 在代码之后生成测试时，几乎不可避免地走第二条路，因为它能拿到的最稳定参照点就是实现本身。</p>
+
+    <p>第二条失效，即 mock-the-thing-under-test，是 transcription 失效在更复杂对象上的变体。当被测对象有外部依赖（数据库、HTTP、消息队列）时，开发者让 LLM"先把依赖 mock 掉再写测试"。LLM 在这个流程里很容易把 mock 写成"返回被测对象希望看到的值"，结果是测试在断言自己 mock 出来的东西，被测逻辑本身始终未被执行。Reddit r/ClaudeAI 的反方帖里给出的体感是："Claude 在 mock 上倾向于过度 stub，写出'看似通过其实空转'的测试。"<sup><a href="https://www.reddit.com/r/ChatGPTCoding/comments/1i1tkg6/">[T-09]</a></sup></p>
+
+    <p>第三条失效，即 test theatre，是 transcription 失效在团队流程上的具象化。test theatre 指测试看起来在跑、CI 全绿、覆盖率报告好看，但实际没在验证任何东西。Marmelab 在 SDD 七项缺陷里举的"agent 把 verify implementation 标记为已完成但没写一个单元测试"就是 test theatre 的一种形态。第 1 章引用的 vibe coding 综述也指向同一种失效：绝大多数 LLM 生成的测试用例是"通过型"而非"失败触发型"，一个全部由通过型测试覆盖的代码库，看起来测试覆盖率很高，实际防御能力接近于零。</p>
+
+    <p>Adamo Jr. 给出的判断比"测试自动生成会保护 bug"更尖锐：</p>
+
+    <blockquote>
+      <p>AI excels at generating artifacts, but not at making judgments.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">AI 擅长生产工件，不擅长做判断。</p>
+    </blockquote>
+
+    <p>测试的核心在于对"系统正确"的判断，即"系统正确"到底意味着什么，这件事目前不能外包。Adamo Jr. 给出的工程对策有四条：在代码之前生成测试（把 LLM 当 TDD 协作者而不是测试自动补全工具）；问失败模式而不是成功路径（不"为这个函数写测试"，而"这个函数可能怎么坏"）；用 LLM 做探索而非确认（让 LLM 帮助想边界条件、等价类、fuzz 输入）；用 mutation testing 衡量测试质量（给代码注入小 bug，看测试能不能抓到）。<sup><a href="https://davidadamojr.com/ai-generated-tests-are-lying-to-you/">[T-04]</a></sup> 这四条对策的核心思想是同一条：把 LLM 的角色从"替代判断"重新定位成"辅助发现"。</p>
+
+    <p>需要承认 transcription 失效在一种场景下有用，即 characterization testing（特征化测试）。Adamo Jr. 自己也承认，面对一千行无人敢碰的遗留函数时，用 LLM 批量生成"行为快照测试"可以作为重构的安全网。但他强调这些测试不告诉你系统是否正确，它们只是当前行为的快照。把 characterization testing 当成 validation 是分类错误；把 validation 当成 characterization testing，是 TDD 在 AI 时代最普遍的退化形态。</p>
+
+    <h2>三种失败模式的共同结构</h2>
+
+    <p>把三种边界的失败模式并排放，会看到一条共同结构。单一方法论的失败往往不是方法论本身的缺陷，而是该方法论被当成银弹使用时的边界错位。三种边界各自失效的根因都可以追溯到同一个二分：把概率问题误当确定性问题，或把确定性问题误当概率问题。</p>
+
+    <p>DDD 的失败模式，即统一语言沦为文档、限界上下文边界划错、防腐层变成隐式耦合，共同根因是把"语义"这件事误当成了可以一次性确定的问题。语义本来是演化的：业务在变、团队理解在变、模型对领域的掌握也在变。把统一语言写成一份静态文档然后期待它持续有效，等于把一个本质上演化的语义问题当成了一次性的确定性问题。Java Code Geeks 提出的"统一语言归属问题"，即当模型对领域语言的掌握比团队还好时统一语言归谁，本质上是这条错位的极端版本：团队以为统一语言是自己的确定性产物，但它在模型手里已经变成了概率意义上的模式匹配结果。</p>
+
+    <p>SDD 的失败模式，即 spec drift、Context Blindness、Markdown Madness、规格悖论，共同根因是反方向的错位：把本质上需要持续学习的概率问题，误当成了可以一次性写完的确定性问题。Yeret 那句"becomes waterfall when it helps us avoid learning"描述了这条错位：规格本来是学习的脚手架，团队把它用成了回避学习的挡箭牌。规格悖论（"如果你困惑到写不出规格，规格驱动就不管用"）的根也在这里：SDD 隐含假设"意图已经清楚"，但绝大多数真实开发恰恰是因为意图还没清楚才需要进行。</p>
+
+    <p>TDD 的失败模式，即 tautological tests、mock-the-thing-under-test、test theatre，共同根因是把"判断"这件事误当成了可以外包给 LLM 的问题。Adamo Jr. 的"AI 擅长生产工件，不擅长做判断"是这条错位的精确表述。测试的核心价值是 intent vs observation 的反馈循环，即意图先于实现、断言先于代码。把测试生成委托给已经看到实现的 LLM，等于把这条反馈循环打断，留下 CI 全绿、实质上不做验证的虚假安全感。</p>
+
+    <p>三种共同根因合起来给出一条推论：方法论的失败不是方法论选错了，而是使用者错认了方法论作用的问题类型。DDD 适合处理语义这种持续演化的问题，把它当成一次性确定性问题就会失败；SDD 适合作为学习的脚手架，把它当成确定性承诺就会失败；TDD 适合承担验证的判断，把判断外包给概率系统就会失败。三种边界各自有效，前提是使用者在每一个场景里都先厘清一件事：这个场景的问题本质是概率的还是确定的，方法论的作用是辅助概率探索还是提供确定性裁决。</p>
+
+    <p>这条共同结构也解释了为什么三种边界需要协同使用。三种边界的协同价值不只是分工，而是互相校正：DDD 持续维护的语义边界能阻止 SDD 的 spec drift，SDD 的可校验契约能阻止 TDD 的 mock 失效，TDD 的失败测试能反过来暴露 DDD 的语义错位。单独使用任何一种边界都容易陷入对应的失败模式；三种边界协同使用时，各自的失效会被另一道边界拦截。</p>
+
+    <h2>失败模式不是否定</h2>
+
+    <p>本章列出三种边界各自的失败模式，落点不是"方法论不该用"，而是"方法论该怎么用"。把失败模式读成否定，等于把"边界错位会导致失效"误读成"边界本身无效"。这条误读在工程上代价更高：它让团队要么全盘拥抱方法论（然后撞上失败模式），要么全盘否定方法论（然后回到 vibe coding 的无边界状态），两条路都走不通。</p>
+
+    <p>正确读法是把失败模式当成方法论的使用说明书。DDD 的失败模式告诉使用者：统一语言需要持续维护、限界上下文的边界需要定期重判、防腐层不能成为业务逻辑的收纳箱。SDD 的失败模式告诉使用者：spec 是活文档、SDD 流程按团队成熟度裁剪、verify 责任显式分配给人。TDD 的失败模式告诉使用者：测试在代码之前写、问失败模式而不是成功路径、用 mutation testing 衡量测试质量。每一条都是工程对策，不是方法论放弃的理由。</p>
+
+    <p>第 5 章展开的 Pocock "重命名内部函数测试就挂"判定线、monday.com 的 80% 陷阱、Adamo Jr. 的 transcription 二分，加上本章的 Marmelab 七项缺陷、Yeret 的学习-回避二分、Java Code Geeks 的统一语言归属问题，共同指向同一件事：AI 编程时代的工程纪律不是更轻，而是更重。生成能力的瓶颈迁移要求每一道边界都被认真使用，每一道边界的失效都会以另一种形式在下游呈现。</p>
+
+    <div class="chapter-nav">
+      <a href="../chapters/06-synthesis.html"><span class="nav-label">上一章</span>三种边界的协同</a>
+      <a href="../chapters/08-applicability.html"><span class="nav-label">下一章</span>方法的适用范围与局限</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

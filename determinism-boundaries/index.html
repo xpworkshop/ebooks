@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>确定性边界：AI 编程时代的 DDD、SDD、TDD · 极限工坊·方法卷</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">极限工坊·方法卷</div>
+    <div class="sidebar-subtitle">M1 · 确定性边界</div>
+
+    <div class="sidebar-group">目录</div>
+    <ul>
+      <li><a href="index.html">封面与阅读路径</a></li>
+      <li><a href="chapters/00-preface.html">前言</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part I · 命题</div>
+    <ul>
+      <li><a href="chapters/01-probabilistic-coding.html">01 概率编程的当代处境</a></li>
+      <li><a href="chapters/02-deterministic-boundary.html">02 确定性边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part II · 三种边界</div>
+    <ul>
+      <li><a href="chapters/03-ddd-semantic.html">03 DDD — 语义边界</a></li>
+      <li><a href="chapters/04-sdd-contract.html">04 SDD — 契约边界</a></li>
+      <li><a href="chapters/05-tdd-verification.html">05 TDD — 验证边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part III · 协同</div>
+    <ul>
+      <li><a href="chapters/06-synthesis.html">06 三种边界的协同</a></li>
+      <li><a href="chapters/07-failure-modes.html">07 各自的失败模式</a></li>
+      <li><a href="chapters/08-applicability.html">08 方法的适用范围与局限</a></li>
+      <li><a href="chapters/09-open-questions.html">09 开放争论</a></li>
+      <li><a href="chapters/10-epilogue.html">10 结语</a></li>
+    </ul>
+
+    <div class="sidebar-group">附录</div>
+    <ul>
+      <li><a href="appendix/A-tool-landscape.html">A 工具图谱</a></li>
+      <li><a href="appendix/B-glossary.html">B 术语对照</a></li>
+      <li><a href="appendix/C-further-reading.html">C 进一步阅读</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <section class="cover">
+      <h1 class="cover-title">确定性边界</h1>
+      <div class="cover-subtitle">AI 编程时代的 DDD、SDD、TDD</div>
+      <div class="cover-subtitle" style="font-size:15px; margin-top:12px;">
+        概率系统提议，确定性系统裁决——三种边界的源流、工具与失败模式
+      </div>
+      <div class="cover-meta">
+        极限工坊·方法卷 M1 · v0.1 样章试读 · 2026-06-26
+      </div>
+      <div class="cover-meta" style="margin-top:6px; font-size:12px; color:#6b7280;">
+        样章试读版本：章节深度未达完稿标准，请聚焦命题与结构反馈
+      </div>
+    </section>
+
+    <h2>为什么写这本书</h2>
+    <div class="callout">
+      <div class="callout-title">本书命题</div>
+      <p>当代码生产本身变廉价，软件质量的承载点从"代码本身"迁移到"对概率系统的确定性约束"。<strong>DDD、SDD、TDD 是三种不同位置的确定性边界——语义、契约、验证——三者协同才构成完整的 AI 编程工作流。</strong></p>
+      <p style="margin-bottom:0;">这条命题不是把三本独立的方法论综述装订在一起。它是一条统一的判断：当 LLM 进入软件架构，三套方法论各自在哪一层提供确定性、各自能挡住什么类型的失败、各自在哪里失效。</p>
+    </div>
+
+    <h2>本卷结构</h2>
+    <p>10 章主体按三层分组：命题层给出统一判断；方法层把三种边界各自讲透；协同层处理它们如何拼成工作流、各自怎么失效、还有哪些开放争论。</p>
+
+    <div class="toc-part">Part I · 命题层</div>
+    <ul class="toc-list">
+      <li><span class="toc-num">00</span><span class="toc-title"><a href="chapters/00-preface.html">前言：为什么是这三个</a></span><span class="toc-hint">三个方法论为什么必须放在一起讲</span></li>
+      <li><span class="toc-num">01</span><span class="toc-title"><a href="chapters/01-probabilistic-coding.html">概率编程的当代处境</a></span><span class="toc-hint">vibe coding 的失败诊断与瓶颈前移</span></li>
+      <li><span class="toc-num">02</span><span class="toc-title"><a href="chapters/02-deterministic-boundary.html">确定性边界：Khalili 命题展开</a></span><span class="toc-hint">语义、契约、验证三种位置的边界</span></li>
+    </ul>
+
+    <div class="toc-part">Part II · 方法层（承重墙）</div>
+    <ul class="toc-list">
+      <li><span class="toc-num">03</span><span class="toc-title"><a href="chapters/03-ddd-semantic.html">DDD — 语义边界</a></span><span class="toc-hint">从团队语言到上下文契约</span></li>
+      <li><span class="toc-num">04</span><span class="toc-title"><a href="chapters/04-sdd-contract.html">SDD — 契约边界</a></span><span class="toc-hint">从需求文档到可校验规格</span></li>
+      <li><span class="toc-num">05</span><span class="toc-title"><a href="chapters/05-tdd-verification.html">TDD — 验证边界</a></span><span class="toc-hint">从可选纪律到测试即规格</span></li>
+    </ul>
+
+    <div class="toc-part">Part III · 协同层</div>
+    <ul class="toc-list">
+      <li><span class="toc-num">06</span><span class="toc-title"><a href="chapters/06-synthesis.html">三种边界的协同</a></span><span class="toc-hint">DDD 定边界 / SDD 定契约 / TDD 定验证</span></li>
+      <li><span class="toc-num">07</span><span class="toc-title"><a href="chapters/07-failure-modes.html">各自的失败模式</a></span><span class="toc-hint">统一语言归属 / spec drift / tautological tests</span></li>
+      <li><span class="toc-num">08</span><span class="toc-title"><a href="chapters/08-applicability.html">方法的适用范围与局限</a></span><span class="toc-hint">方法各有适用范围；非专业者案例与人工迭代的局限</span></li>
+      <li><span class="toc-num">09</span><span class="toc-title"><a href="chapters/09-open-questions.html">开放争论</a></span><span class="toc-hint">spec drift 长期治理、专用 vs 通用模型、测试套件归谁</span></li>
+      <li><span class="toc-num">10</span><span class="toc-title"><a href="chapters/10-epilogue.html">结语：概率与确定性的长期共处</a></span><span class="toc-hint">洞察式收尾</span></li>
+    </ul>
+
+    <div class="toc-part">附录</div>
+    <ul class="toc-list">
+      <li><span class="toc-num">A</span><span class="toc-title"><a href="appendix/A-tool-landscape.html">工具图谱</a></span><span class="toc-hint">GitHub Spec Kit / Kiro / Cursor / Claude Code / SWE-agent / AGENTS.md</span></li>
+      <li><span class="toc-num">B</span><span class="toc-title"><a href="appendix/B-glossary.html">术语对照</a></span><span class="toc-hint">中英对照 + 易混辨析</span></li>
+      <li><span class="toc-num">C</span><span class="toc-title"><a href="appendix/C-further-reading.html">进一步阅读</a></span><span class="toc-hint">分主题的延伸清单 + 参考资料</span></li>
+    </ul>
+
+    <h2>本书的写作原则</h2>
+    <ul>
+      <li><strong>命题先行</strong>：每章第一节给出本章判断，论证服务于判断</li>
+      <li><strong>证据来自一手源</strong>：每条引用指向原始博客、官方文档、会议演讲，二手评论仅用于发现源头</li>
+      <li><strong>工具配置即代码</strong>：DDD/SDD/TDD 三章贴真实工具配置（schema、prompt 模板、测试用例、AGENTS.md 片段），非伪代码</li>
+      <li><strong>承认对立面再转折</strong>：每个方法论的批判先承认其合理面，再指出失败模式</li>
+      <li><strong>不打道德判断</strong>：评价方法论用"成立条件 / 失效边界"，不用"好 / 坏"</li>
+      <li><strong>时间戳明确</strong>：所有工具相关判断打 2026-06-25 时间戳；Evans 早就提醒过这个领域的判断时效很短</li>
+    </ul>
+
+    <h2>引用与版本锚点</h2>
+    <p>每条外部引用都精确到原始 URL、作者、发布日期与 archive.org 快照，集中登记在 <code>ANCHORS.md</code>，读者可按图索骥核对。本书涉及的工具生态（Spec Kit、Kiro、Claude Code 等）时效性强，所有工具相关判断打 2026-06-25 时间戳；上游发版后部分链接会失效或语义漂移，使用前请核对最新版本。</p>
+
+    <h2>本书不做的事</h2>
+    <ul>
+      <li>不做与任何业务项目的对比、不写"对 X 的启示"段落</li>
+      <li>不做形式化规格（TLA+ / Alloy / JML）—— 与 DDD 调研口径一致</li>
+      <li>不做 AI 编程工具的横向评测——仅作为方法论落地的载体</li>
+      <li>不预设读者采纳任一方法论——把判断和原因讲透，让读者自行决定</li>
+    </ul>
+
+    <div class="chapter-nav">
+      <a href="chapters/00-preface.html"><span class="nav-label">开始阅读</span>前言</a>
+    </div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+</body>
+</html>

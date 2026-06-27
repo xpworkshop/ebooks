@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>结语：概率与确定性的长期共处 · 确定性边界</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">极限工坊·方法卷</div>
+    <div class="sidebar-subtitle">M1 · 确定性边界</div>
+
+    <div class="sidebar-group">目录</div>
+    <ul>
+      <li><a href="../index.html">封面与阅读路径</a></li>
+      <li><a href="../chapters/00-preface.html">前言</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part I · 命题</div>
+    <ul>
+      <li><a href="../chapters/01-probabilistic-coding.html">01 概率编程的当代处境</a></li>
+      <li><a href="../chapters/02-deterministic-boundary.html">02 确定性边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part II · 三种边界</div>
+    <ul>
+      <li><a href="../chapters/03-ddd-semantic.html">03 DDD — 语义边界</a></li>
+      <li><a href="../chapters/04-sdd-contract.html">04 SDD — 契约边界</a></li>
+      <li><a href="../chapters/05-tdd-verification.html">05 TDD — 验证边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part III · 协同</div>
+    <ul>
+      <li><a href="../chapters/06-synthesis.html">06 三种边界的协同</a></li>
+      <li><a href="../chapters/07-failure-modes.html">07 各自的失败模式</a></li>
+      <li><a href="../chapters/08-applicability.html">08 方法的适用范围与局限</a></li>
+      <li><a href="../chapters/09-open-questions.html">09 开放争论</a></li>
+      <li><a href="../chapters/10-epilogue.html">10 结语</a></li>
+    </ul>
+
+    <div class="sidebar-group">附录</div>
+    <ul>
+      <li><a href="../appendix/A-tool-landscape.html">A 工具图谱</a></li>
+      <li><a href="../appendix/B-glossary.html">B 术语对照</a></li>
+      <li><a href="../appendix/C-further-reading.html">C 进一步阅读</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <h1>10 结语：概率与确定性的长期共处</h1>
+
+    <p>全书的中心结论，放到更长的时间尺度里：概率系统与确定性系统不是过渡期的临时搭配，是工程上长期的共处格局。工程师在这个格局里的位置，是两类系统之间的边界维护者。</p>
+
+    <h2>概率与确定性的共处是长期格局</h2>
+
+    <p>过去两年有一种反复出现的乐观预期：模型再大一代、推理再稳一点，LLM 就会接近确定性，"边界问题"会自己消失。这种预期把工程问题误读成了能力问题。LLM 的概率性不是缺陷，是它的生成机制本身：基于统计分布采样、对上下文做模式匹配，给出的是"看起来合理的候选"，不是"经过验证的结论"。把模型做大、把推理做稳，改变的是候选的质量分布，不改变输出的概率本质。</p>
+
+    <p>生成与裁决必须分离，这不是对当前模型能力不足的临时补丁，是一条结构性结论。Khalili 把它概括为"概率系统提议，确定性系统裁决"，可作旁证。<sup><a href="https://nidly.substack.com/p/domain-driven-design-in-the-ai-era">[D-07]</a></sup>哪怕未来模型把测试通过率从今天的 63% 推到 95%，剩下的 5% 仍然要由确定性系统裁决，这 5% 在生产环境里就是事故与无事故的差别。裁决层一旦省略，生成质量的提升只是让事故在更高的覆盖率下发生。</p>
+
+    <p>另一面是确定性系统也不会取代生成。规格、测试、契约的演化依赖人对业务的理解，而业务理解本身是探索性的，不可能全自动。生成与裁决各有不可互相替代的工作，两类系统在工程链条上长期并存。</p>
+
+    <h2>边界工作不会自动化</h2>
+
+    <p>三种边界之所以关键，不是因为技术含量高，是因为它们恰好是"不能让概率系统自己裁决"的位置。语义来自人对业务的理解，契约来自人对系统行为的预期，断言来自人对"什么算对"的声明。这三件事都要求在生成之前确定意图，而意图的确定只能由人完成。</p>
+
+    <p>这条限制不是工具不够先进的产物。让 LLM 自己生成规格、自己生成测试、自己裁决自己的输出，结构上不成立：它没有独立的意图来源，只能从既有代码反推意图，反推出来的意图与实现同构，裁决退化为照抄（transcription）。第 5 章引过 Adamo Jr. 的除零函数例子，正是这种退化：测试照抄了错误实现的返回值，测试全绿而缺陷被掩盖。<sup><a href="https://davidadamojr.com/ai-generated-tests-are-lying-to-you/">[T-04]</a></sup>这种照抄是"让概率系统裁决自己"方案的默认失败模式。</p>
+
+    <p>所以"自动化边界维护"不是工程师从重复劳动中获得解放，是工程上不存在的目标。边界锚定在人这一侧：人决定意图，机器执行校验。自动化能推进的是校验的执行速度（更快运行测试、更广覆盖输入），不能推进意图的产生。这些工具（Spec Kit、Kiro、Claude Code skills、AGENTS.md 约定）工程价值都不在"取代人做判断"，而在"让人做判断的产物可被机器执行"。这种分工是工具化所能达到的边界。</p>
+
+    <h2>工程师的新角色：从代码生产者到边界维护者</h2>
+
+    <p>第 1 章末尾引过 Beck 在 Pragmatic Engineer 访谈里的那句收束：</p>
+
+    <blockquote>
+      <p>The future of software engineering does not belong to those who automate everything. Instead, it belongs to those who automate the right things and keep thinking about the rest.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">软件工程的未来不属于把一切都自动化的人，而属于把对的事情自动化、对剩下的事继续思考的人。</p>
+    </blockquote>
+
+    <p>这句话在 Beck 那里是工作风格建议，在 AI 编程时代是角色定义。"继续思考"的具体内容是什么，Beck 没有展开。这里的回答是：继续思考的事情就是边界工作，即决定哪些语义需要被约束、哪些契约需要被校验、哪些断言需要被固定。这三件事过去混在写代码的过程里，被代码生产速度掩盖；当代码生产成本显著下降，它们被挤出来，成为独立的、显性的工程制品。</p>
+
+    <p>从"写代码的人"变成"做边界判断的人"，是工作重心的迁移，不是地位的提升。边界维护是有限注意力下的工作：一个工程师能守住几道边界、监督几个上下文、写好几条意图测试，是有上限的。超出上限，再大的代码产出量都不会转化为可靠性，只会转化为更快的失败。第 5 章引过 monday.com 的 80% 陷阱，根因正是工程师被推回审查者位置之后注意力被稀释，这个陷阱不会因为模型变强而消失，只会被放大。<sup><a href="https://engineering.monday.com/coding-with-cursor-heres-why-you-still-need-tdd/">[T-07]</a></sup></p>
+
+    <p>承认这个上限，比假装它不存在更接近真实的工程姿态。一个团队同时维护几道边界是有限的，因此边界的取舍本身就是判断：哪些上下文必须有显式的统一语言，哪些接口必须有可校验的契约，哪些函数必须有意图驱动的测试，哪些地方可以接受概率生成进入下游。这些取舍构成团队的判断范围，是 AI 编程时代工程师真正做的工作。</p>
+
+    <h2>结论的时效边界</h2>
+
+    <p>前言引过 Eric Evans 在 2024 年的类比：AI 编程领域当前的结论时效很短，像 1990 年代末的 Web 开发初期，很多结论两年后就失效了，但有些结论（比如"HTML 应当语义化"）活到了今天。<sup><a href="https://www.infoq.com/news/2024/03/Evans-ddd-experiment-llm/">[D-01]</a></sup>全书以 2026-06-25 为时间戳，工具相关的结论（Spec Kit 的形态、Kiro 的规格分层、Claude Code skills 的生态）大概率在半年到一年内被新版本、新工具、新实践覆盖。这是这个领域的特征，不是它的缺陷。</p>
+
+    <p>但有几条结论不属于会过时的部分。概率系统与确定性系统在生成与裁决上的分离，是结构性结论，不随模型能力变化。三种边界在工程链条上的相对位置（意图、契约、验证）是分工结构，不随工具生态变化。意图的产生由人完成、裁决的执行交给机器，这条分工是认知结构层面的，不随自动化程度变化。这三条对应全书的中心命题：确定性边界。</p>
+
+    <p>读者两年后回来看，发现第 4 章的 Spec Kit 用法已经过时、第 5 章的 e-Otter++ 数字被新方法突破、第 7 章的失败模式被新工具缓解，那是预料之内的演化。如果发现生成与裁决不再需要分离、三条边界的分工被另一种结构替代、意图的产生不再需要人，那才是全书中心命题被推翻。那种程度的推翻，目前没有明显的结构性迹象。</p>
+
+    <h2>留下的工程姿态</h2>
+
+    <p>概率系统在加速，确定性边界不会消失，工程师站在两者之间。这个位置不是临时的：不会在下一次模型升级之后被绕过，也不会在某款新工具发布之后被自动化。它的存在依赖一个朴素的工程事实：生成不等于判断，判断不等于交付，二者之间必须有一道可校验的接缝。</p>
+
+    <p>把这道接缝的三种工程形态（语义、契约、验证）分别呈现，但留给读者的不是"该采纳哪套方法论"的答案，是一个工程姿态：当代码生产本身的成本显著下降，软件质量的承载点迁移到确定性约束；做什么样的约束、约束在哪里、谁来维护，这些判断比写代码本身更值得长期投入。工具会换，实践会演化，这条迁移方向与三种约束位置的相对结构，会在长时间里有效。</p>
+
+    <p>剩下的工作，留给读者在自己的工程语境里做。</p>
+
+    <div class="chapter-nav">
+      <a href="../chapters/09-open-questions.html"><span class="nav-label">上一章</span>开放争论</a>
+      <a href="../appendix/A-tool-landscape.html"><span class="nav-label">附录</span>A 工具图谱</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

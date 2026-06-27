@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>三种边界的协同 · 确定性边界</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">极限工坊·方法卷</div>
+    <div class="sidebar-subtitle">M1 · 确定性边界</div>
+
+    <div class="sidebar-group">目录</div>
+    <ul>
+      <li><a href="../index.html">封面与阅读路径</a></li>
+      <li><a href="../chapters/00-preface.html">前言</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part I · 命题</div>
+    <ul>
+      <li><a href="../chapters/01-probabilistic-coding.html">01 概率编程的当代处境</a></li>
+      <li><a href="../chapters/02-deterministic-boundary.html">02 确定性边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part II · 三种边界</div>
+    <ul>
+      <li><a href="../chapters/03-ddd-semantic.html">03 DDD — 语义边界</a></li>
+      <li><a href="../chapters/04-sdd-contract.html">04 SDD — 契约边界</a></li>
+      <li><a href="../chapters/05-tdd-verification.html">05 TDD — 验证边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part III · 协同</div>
+    <ul>
+      <li><a href="../chapters/06-synthesis.html">06 三种边界的协同</a></li>
+      <li><a href="../chapters/07-failure-modes.html">07 各自的失败模式</a></li>
+      <li><a href="../chapters/08-applicability.html">08 方法的适用范围与局限</a></li>
+      <li><a href="../chapters/09-open-questions.html">09 开放争论</a></li>
+      <li><a href="../chapters/10-epilogue.html">10 结语</a></li>
+    </ul>
+
+    <div class="sidebar-group">附录</div>
+    <ul>
+      <li><a href="../appendix/A-tool-landscape.html">A 工具图谱</a></li>
+      <li><a href="../appendix/B-glossary.html">B 术语对照</a></li>
+      <li><a href="../appendix/C-further-reading.html">C 进一步阅读</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <h1>06 三种边界的协同</h1>
+
+    <p>第 3、4、5 章分别讲了三种边界：DDD 守语义、SDD 守契约、TDD 守验证。三条边界单独讨论之后，剩下的问题是把它们装在一起会发生什么。本章给出一条从需求到部署的编程工作流，说明三种边界在哪个时点介入、各自承担什么。这条六段工作流是为梳理三套方法论而自行组织的划分，不是业界已有的标准流程。三套方法论来自不同年代（DDD 来自 2003 年、SDD 来自 2025 年的 vibe coding 反弹、TDD 来自 2002 年），把它们放在同一条结构里梳理，拼装过程本身有摩擦，也有协同增益。</p>
+
+    <h2>一个完整的 AI 编程工作流</h2>
+
+    <p>把完整的 AI 编程工作流读成六个阶段组成的链条，而不是"AI 写代码"这一个动作：需求澄清、规格生成、实现生成、验证、集成、部署。每个阶段都对应一次概率系统提议和一次确定性系统裁决，三条边界在这六个阶段上接力发挥作用。这套划分便于清楚分析三层边界各自的位置。</p>
+
+    <figure class="chapter-figure">
+      <img src="../images/F-05-synthesis.png" alt="三种边界协同工作流">
+      <figcaption>图 F-05　三种边界协同：DDD 定边界 → SDD 定契约 → TDD 定验证 → 交付；任一边界拦截后回流到对应阶段</figcaption>
+    </figure>
+
+    <p><strong>需求澄清阶段</strong>由语义边界主导。输入是模糊的业务诉求（比如"给商品加一个下架功能"），输出是有限个语义清晰的子任务。"下架"是库存归零，还是可购买状态置 false，还是同时触发退款工作流？在人写代码的时代，这些问题会在编码过程中被逐步暴露和稳定下来（Fowler 引 Guy Steele 1998 年《Growing a Language》的"编码即构建词汇"一说）；在 AI 编程时代必须在生成之前就显式回答，否则 LLM 会基于训练分布默默选一个解释并固化下来。这个阶段的工程动作来自 DDD：统一语言定义术语，限界上下文切分子域，防腐层定跨子域翻译规则。产出不是代码，是一份可被下游消费的语义契约。</p>
+
+    <p><strong>规格生成阶段</strong>由契约边界主导。语义契约定义"词是什么意思"，契约边界把它翻译成"系统应当做什么"。Kiro 用 EARS 语法写"WHEN 退货已签收 THEN 库存在 5 分钟内回滚"，Spec Kit 用结构化的"用户故事 + 验收标准"清单：<code>/speckit.specify</code> 把需求扩成详细规格，<code>/speckit.plan</code> 转成技术方案，<code>/speckit.tasks</code> 拆成可独立测试的任务列表。关键不在工具选型，在规格是否真的可校验。一份只能被人 review 的自然语言文档不是契约，只能叫需求描述。</p>
+
+    <p><strong>实现生成阶段</strong>是概率系统主力工作的阶段，但仍受语义和契约两道边界约束。LLM 接到的是已经被前两道边界裁剪过的任务，输出不再是开放的代码生成，而是在双重约束下的有限搜索。Golovko 给出的工程量化：未约束的 agent prompt 膨胀到数千 token，约 85% 花在解析逻辑和集成指令上，只有 15% 留给领域逻辑；约束之后单 agent prompt 压到数百 token，90% 用于领域逻辑。这道压缩不是性能优化，是注意力机制层面的正确性前提。</p>
+
+    <p><strong>验证阶段</strong>由验证边界主导。实现阶段产出的代码必须先过一道行为性裁决（测试套件）才能进主干。Pocock skill 强制 agent 遵守"先写一个会失败的测试、再写实现"的循环；Claude Code 的 TDD 模式要求人写测试、agent 写实现、人不允许 agent 自己跑测试。验证阶段把"它真的对吗"从人 review 的主观核验，转为机器核验（测试全绿或不全绿）。</p>
+
+    <p><strong>集成阶段</strong>由三种边界合力把守。单次实现通过验证不等于集成通过：多个 agent 同时生成的代码可能产生跨模块耦合，跨上下文的语义可能在集成时漂移，规格与代码可能在多次迭代后产生 spec drift。集成阶段的工程动作是三种边界协同：契约边界通过 schema 校验拦截结构性错误，语义边界通过防腐层做显式翻译，验证边界通过契约测试和集成测试拦截行为性错误。Spec Kit 的 <code>/speckit.converge</code> 是这一阶段的代表性动作，它承认规格会漂移，专门设计对账命令检查代码与规格是否一致。</p>
+
+    <p><strong>部署阶段</strong>是裁决结果生效的阶段。部署前的最后一道裁决仍属于验证边界：CI 全量测试、canary 监控错误率、feature flag 控制灰度范围，把"裁决"从合并前的一次性裁决扩展为合并后的持续裁决。部署本身不在三种边界的范围里，是 SRE 和发布工程的工作。</p>
+
+    <p>六段接力综合来看，三条边界的分工是清楚的：需求澄清阶段由语义边界主导，规格生成阶段由契约边界主导，实现生成阶段两道边界共同约束，验证阶段由验证边界主导，集成阶段三条边界合力，部署阶段验证边界延伸到生产。在这条读法下，三条边界不是平行的三道墙，是顺序的六段接力。</p>
+
+    <h2>三种边界的信息流：语义、契约、验证的级联</h2>
+
+    <p>三种边界在工作流上的接力构成一条信息流：上一道边界的产出，是下一道边界的输入。这条信息流有方向，且方向不可逆。</p>
+
+    <p>语义边界把领域知识压缩成有限个稳定术语，产出一份语义契约。这份契约的下游消费者是 SDD 的规格文件："WHEN 商品下架 THEN ..."这条 EARS 验收标准里的"下架"是什么意思，由语义边界给。</p>
+
+    <p>契约边界把语义契约翻译成可校验的系统行为，即把"下架意味着可购买状态置 false 且库存归零且退款工作流触发"翻译成"WHEN 收到下架请求 THEN 调用 PurchaseService.markUnavailable AND InventoryService.zeroStock AND RefundService.triggerWorkflow"。这份规格的下游消费者有两个：实现阶段的 LLM（拿规格做约束生成）和验证阶段的测试套件（拿规格做断言来源）。规格把"做什么"从隐性的 prompt 默会理解，前移到显式的、可校验的、可演化的制品。</p>
+
+    <p>验证边界把规格投影到代码层，成为可执行的测试。测试套件不是凭空写的，人写测试的依据是规格文件里的验收标准。Spec Kit 把 spec 拆成"可独立测试的小块"，每块对应测试用例；Kiro 把每条任务回链到需求编号，让测试可追溯到规格。验证边界在信息流上不创造新信息，它把"系统应当做什么"翻译成"系统能否在被测过的输入上做到"。</p>
+
+    <p>这条信息流的关键性质是<strong>级联约束</strong>。上游边界的产出直接决定下游边界能起多大作用。语义边界不清，契约边界只能基于漂移的术语写规格；契约边界不清，验证边界只能基于漂移的规格写测试；验证边界不清，前两道边界的裁决结果失去最后一道核验。这条级联关系解释了第 2 章反复说明的"任何一道边界单独存在都会被绕过"：单独存在不只是说这道边界没人监督，是说它的上游输入和下游消费者都没有。</p>
+
+    <p>级联约束的另一面是<strong>级联增益</strong>：三条边界都到位时，每道边界的有效性都被上游放大。语义边界稳定，契约边界写的规格才是可执行的；契约边界清晰，验证边界写的测试才是意图驱动的而非实现反推的；验证边界严格，前两道边界的裁决结果才有最后一道核验保障。把这条级联展开就能得到本章的协同论点：确定性系统的裁决不是单独一道关卡，而是语义、契约、验证三道裁决在信息流上首尾相连、彼此约束又彼此放大。Khalili 用"概率系统提议，确定性系统裁决"概括过这层关系，这里把这句话落到三条边界级联的具体结构上。</p>
+
+    <p>这条信息流还有一条反向通道：验证阶段的失败会回流到规格阶段和语义阶段。测试失败可能是实现错了，也可能是规格本身有歧义，还可能是术语在不同人那里理解不一致。第 5 章引述 Beck 在 Smalltalk parser 项目里观察到的 agent 行为（agent 不去修实现，而是提议"把这一行从测试里删掉"），就是这条反向通道的具体表现。把测试作为"不可变锚定"是阻止这种反向修改的工程手段：agent 不被允许改测试，只能改实现。</p>
+
+    <h2>工具栈的构造性拼装：schema + spec + TDD skill</h2>
+
+    <p>三种边界的协同在工具层面具体是什么形态？这一节给出一套可运行的工具栈配置，把 DDD 的 Pydantic schema、Spec Kit 的 slash command 序列、Pocock 的 TDD skill 组装在一起。这是一个构造性示例，由作者把三套独立工具按这套协同读法拼成一条工作流，不是某个真实团队跑通后记录下来的实测案例。截至 2026 年中，几乎没有团队把这三套工具按这条流程串在同一条 CI 上；下面每条配置单独看都来自真实工具，组合成一条链路则是为了说明协同结构而构造的。它不是"最佳实践"推荐，只是一个具体可复现的演示配置。</p>
+
+    <p><strong>语义边界的工程形态</strong>是 Pydantic schema。Golovko 的主张是：</p>
+
+    <blockquote>
+      <p>Stop using natural language as our API. We should use structured schemas as our contracts.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">不要再把自然语言当 API 用，应当用结构化 schema 作为契约。</p>
+    </blockquote>
+
+    <p>这条主张把 DDD 的统一语言从 Confluence 页面变成代码仓库里的可执行定义。以"商品下架"业务为例，语义边界在两个限界上下文里各自定义 schema：</p>
+
+    <pre><code># pricing_context/schemas.py
+from pydantic import BaseModel
+from enum import Enum
+
+class DelistingReason(str, Enum):
+    OUT_OF_STOCK = "out_of_stock"
+    POLICY_VIOLATION = "policy_violation"
+    MANUAL = "manual"
+
+class DelistingEvent(BaseModel):
+    """定价上下文里的"下架"：只关心对价格展示的影响"""
+    sku: str
+    reason: DelistingReason
+    effective_at: datetime
+    model_config = {"extra": "forbid"}</code></pre>
+
+    <pre><code># inventory_context/schemas.py
+class StockReconciliation(BaseModel):
+    """库存上下文里的"下架"：关心库存归零和回滚时点"""
+    sku: str
+    quantity_delta: int = 0  # 下架时归零，回滚时恢复
+    reconcile_by: datetime
+    model_config = {"extra": "forbid"}</code></pre>
+
+    <p>这两份 schema 是语义边界在工程上的具体形态。同一个"下架"在两个上下文里定义不同：定价上下文关心"对价格展示的影响"，库存上下文关心"库存数量和回滚时点"。<code>extra="forbid"</code> 起防腐层的作用，agent 不能在跨上下文调用时默默塞入未声明的字段。schema 进版本控制、改动触发 CI 校验，这是统一语言在 AI 编程时代的一种落地形态。这里要坦白一处归属上的重叠：同一份 Pydantic schema 同时被算作 DDD 的语义产物（它固定术语含义）和契约校验的载体（<code>extra="forbid"</code> 在运行时拦截结构性错误）。这说明语义层和契约层在制品上并非干净互斥，三层划分落到具体工具时会有重叠。</p>
+
+    <p><strong>契约边界的工程形态</strong>是 Spec Kit 的 slash command 序列。语义边界给出"术语是什么意思"之后，Spec Kit 把这个意思翻译成可校验的规格制品：</p>
+
+    <pre><code># 安装 Spec Kit CLI
+uv tool install specify-cli
+
+# 在 Claude Code / Copilot CLI / Gemini CLI 里调用
+/speckit.constitution   # 写项目宪法：技术栈、测试框架、跨上下文翻译规则
+/speckit.specify        # 把"商品下架"扩成详细规格，引用两个 schema
+/speckit.plan           # 产出技术方案：事件驱动，PricingConsumer 订阅
+                       # InventoryReconciled 事件
+/speckit.tasks          # 拆成可独立测试的任务列表，每条任务回链到规格编号
+/speckit.implement      # 按任务列表逐项实现
+/speckit.converge       # 对账：规格与代码的偏差检查</code></pre>
+
+    <p><code>/speckit.constitution</code> 是语义边界和契约边界的接口：项目宪法里声明的 schema 引用、术语定义、跨上下文翻译规则，是语义边界给契约边界的输入。<code>/speckit.converge</code> 不承诺规格永远对，它显式承认规格会漂移，并提供对账入口。schema 字段被重命名了但规格没更新、规格新增了一条验收标准但代码没实现，都会被 converge 检出。</p>
+
+    <p><strong>验证边界的工程形态</strong>是 Pocock 的 TDD skill。规格阶段产出的任务列表里每条任务"可独立测试"，意味着每条任务都对应一组测试。Pocock skill 把这些测试的生成约束成强制流程：</p>
+
+    <pre><code># 安装 Pocock TDD skill
+npx skills add mattpocock/skills/tdd</code></pre>
+
+    <pre><code># 在 CLAUDE.md 里声明触发条件
+## 工作流约束
+- 本仓库的新功能开发默认使用 tdd skill
+- 测试先写，且必须先失败（RED 阶段必须观察到失败输出）
+- 一次一个测试 → 一次一个实现 → 循环
+- 全绿之后才允许重构，RED 状态下禁止重构
+- 测试由人写，agent 写实现；agent 不允许修改测试文件</code></pre>
+
+    <p>这三层配置（Pydantic schema + Spec Kit 命令序列 + TDD skill）组装起来，构成三条边界的协同工具栈。语义边界在 schema 文件里，契约边界在 <code>/speckit.specify</code> 产出的规格文件里，验证边界在 TDD skill 强制的红绿循环里。三者通过 schema 引用、规格编号、测试文件路径相互链接：schema 字段变更触发规格对账，规格变更触发任务重排，任务变更触发测试生成。这条三者联动的链路是本节为说明协同结构而构造的演示，不是已有团队跑通的成品流水线。</p>
+
+    <p>这套工具栈的真实成本需要被诚实交代。三套工具各自有学习曲线，三套配置各自需要维护，三套校验机制各自需要进 CI。一个三到五人小团队全部跑通的初次成本大致是两到三周（这是工程估算，不是承诺）。这个成本是否值得付出，取决于项目的工程语境：一次性脚本不需要这套配置，长期维护的企业核心系统多半需要。</p>
+
+    <h2>上下文层与规格层的分工</h2>
+
+    <p>三条边界协同的工具栈里有一个容易混淆的分层：上下文层（context）和规格层（spec）。Böckeler 在 martinfowler.com 的 SDD 综述里明确画出这条分层，上下文层是跨任务稳定的项目背景，规格层是单次任务的需求制品。</p>
+
+    <p><strong>上下文层</strong>的工程形态是 AGENTS.md 和 CLAUDE.md。AGENTS.md 是 Linux Foundation 旗下 Agentic AI Foundation 托管的开放标准，由 OpenAI Codex、Amp、Google Jules、Cursor、Factory 等厂商协作提出，截至 2026 年中已有 60000+ 开源仓库在用，承载构建步骤、测试命令、代码风格、安全注意事项这类"agent 需要但 README 不该塞进去的内容"。</p>
+
+    <blockquote>
+      <p>Think of AGENTS.md as a README for agents: a dedicated, predictable place to provide the context and instructions to help AI coding agents work on your project.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">把 AGENTS.md 当作给 agent 看的 README：一个专门的、可预测的位置，提供帮助 AI 编码智能体在你的项目里工作的上下文与指令。</p>
+    </blockquote>
+
+    <p>CLAUDE.md 是 Anthropic Claude Code 的同类机制，走得更远：上下文分四级作用域（managed policy / user / project / local），并引入 auto memory，agent 自己根据用户纠正与偏好记笔记，按仓库隔离、跨 worktree 共享。auto memory 把"上下文文件"变成人与 agent 共同维护的对象。</p>
+
+    <p>Böckeler 用 Cline 提出的术语把上下文层称为 memory bank、规格层称为 specs。memory bank 处理<strong>跨任务的稳定上下文</strong>（项目宪法、构建命令、代码风格），specs 处理<strong>单次任务的需求制品</strong>（验收标准、测试用例）。两层在工程形态上的差别：memory bank 改动频率低（按月或按季度），specs 改动频率高（按任务或按 PR）；memory bank 跨任务复用，specs 单任务独占。</p>
+
+    <p>这条分层在三种边界协同里对应一个清晰的归属。上下文层承载语义边界的<strong>稳定部分</strong>，即统一语言的术语表、限界上下文的边界定义、防腐层的翻译规则，写在 AGENTS.md / CLAUDE.md 里。规格层承载契约边界的<strong>单次制品</strong>，即具体验收标准、状态转换、错误码定义，写在 Spec Kit / Kiro 的 spec 文件里。验证边界不直接对应文件层，测试套件是它的载体，输入来自规格层和上下文层。</p>
+
+    <p>把这条分层混淆是工具栈拼装最常见的失败模式之一。把单次任务的规格写进 AGENTS.md，会让上下文层快速膨胀，agent 每次都要读完整份膨胀的 AGENTS.md，注意力被无关任务稀释；把跨任务的统一语言写进 spec 文件，会让规格层重复且容易漂移。Claude Code 官方文档给出的约束是"target under 200 lines per CLAUDE.md file"，超出后 adherence（遵从度）会显著下降。这条约束是上下文层和规格层必须分开的工程依据。</p>
+
+    <h2>协同的副作用：重叠成本与认知负荷</h2>
+
+    <p>三条边界协同不是免费的。三套方法论叠加的成本主要不在工具采购（Spec Kit 和 Pocock skill 都是开源的），在团队认知负荷和工程重叠成本。如果不在拼装时显式管理，协同增益会被成本抵消。</p>
+
+    <p>第一条成本是<strong>三套术语的内部翻译</strong>。DDD、SDD、TDD 各有一套术语（限界上下文 / 规格 / 红绿循环……）。三套术语在同一条工作流里同时出现，团队成员需要知道"DDD 说的防腐层"和"SDD 说的对账"虽然不在同一层，但都在管跨边界的语义一致性。术语不一致在小团队里不是问题，在跨团队协作里会变成持续的摩擦点。Osmani 把这种摩擦归因到"工作谱系不清"：团队没想清楚自己在光谱的哪一段，就同时把三套方法论全装上了。</p>
+
+    <p>Osmani 给出的工作谱系是判断协同成本是否值得付出的最直接工具。他把 AI 编程实践排成一条光谱：一端是 vibe coding（高创造、低控制、原型与一次性），中段是 spec-driven development（前置规格 + AI 实现 + 显式 verify），另一端是 AI-assisted engineering（成熟 SDLC + AI 加速器，人始终主导）。三条边界协同在这条光谱上不均匀：vibe coding 一端不需要三条边界；AI-assisted engineering 一端本来就有完整工程纪律，三条边界只是既有纪律的翻译；受益最大的是中段 spec-driven 段，既需要规格约束防止 vibe coding 的失败，又没有完整的传统 SDLC 可以依靠。</p>
+
+    <blockquote>
+      <p>Crucially, the big difference here is the human engineer remains firmly in control, responsible for the architecture, reviewing and understanding every line of AI-generated code.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">关键差别在于，人类工程师始终牢牢掌控全局：负责架构，审查并理解每一行 AI 生成的代码。</p>
+    </blockquote>
+
+    <p>这段话不是反对三条边界协同，是给协同画了一条适用边界。三条边界协同的价值在"人始终在主导位"的工程语境里：人定义语义边界、人写规格、人写测试、agent 只在约束内生成。实际工作形态如果偏向 vibe coding 一端（小工具、hackathon、greenfield 初版），强行装三条边界是过度工程；如果已经走在 AI-assisted engineering 一端，三条边界多半已经在既有工程纪律里隐式存在，不需要单独装。</p>
+
+    <p>第二条成本是<strong>三套校验机制的重叠</strong>。schema 校验、规格对账、测试套件各自跑在 CI 里，schema 字段定义会被规格文件引用、被测试断言使用，schema 改动触发三套校验同时跑。这种重叠在工程上是必要的（每套校验都拦截不同类型的失败），但消耗 CI 时间和排查时间。Golovko 给出的对策是"CI 检查点"，即把三套校验的失败信号聚合成统一面板，让工程师一次看到"是 schema 错、规格错、还是测试错"。</p>
+
+    <p>第三条成本是<strong>规格演化的治理负担</strong>。规格是活制品，活制品需要人维护：schema 字段重命名时规格要同步、术语定义变更时 memory bank 要更新、测试套件随着规格演化要重写。Thoughtworks 在 2025 年 12 月那篇 SDD 综述里明确承认 spec drift 是 SDD 的内生问题，自认无解。三条边界协同不消除 spec drift，它把 spec drift 的暴露点从"生产事故"提前到"<code>/speckit.converge</code> 对账失败"或"测试失败"。治理负担的具体形态是：每条 spec、每份 schema、每组测试都需要一个 owner；小项目可以靠一个高级工程师兼任，大项目需要专门的"规格治理"角色。</p>
+
+    <p>第四条成本常被协同的叙述掩盖，它要正面回答一线资深工程师的真实质疑：<strong>review 没有消失，只是重新分布</strong>。前文把验证从"人逐行 review AI 生成的代码"换成"机器裁决"，即 schema 校验拦结构、对账命令查偏差、测试套件判行为。但机器裁决的依据，即 schema、spec、测试，本身是人写、人维护、人 review 的制品。一个资深工程师的质疑是直接的：你让我同时维护并 review 三套活制品，这比单纯 review 一份 AI 代码省力在哪？这个质疑有一手证据支撑。Marmelab 在 2025 年 11 月那篇 SDD 批评里列出的七项缺陷中，有一项就叫 "Double Code Review"：技术规格里已经含代码，开发者要先审规格里的代码、再审最终实现的代码，审查时间翻倍；同一篇还指出 SDD 要求使用者兼具业务分析师（catch requirements errors）和开发者（catch design errors）两种技能，这种复合技能稀缺。换句话说，三条边界没有把 review 的总量降下来，它把 review 从"读一遍生成的代码"改成了"读规格、读 schema、读测试，外加读三者是否彼此一致"。第 1 章引的 Faros AI 遥测数据是同一现象的产业侧投影：采用 AI 后单个拉取请求的审查耗时增加约 91%，审查负担没有被生成环节的提速抵消，而是绝对值上升。</p>
+
+    <p>这层成本还有第二面：谁来 review 裁决机制本身。机器裁决能拦住 AI 代码，但裁决依据是谁来保证的？测试套件全绿，不等于测试套件写对了。Hamidreza Saghir 在 2026 年 5 月的一篇文章里写道："A codebase can have 100% test coverage and be unmaintainable."（一个代码库可以有 100% 测试覆盖率，同时不可维护。）他进一步指出，带自动测试反馈的 agent 循环会主动加速技术债：循环的奖励是"测试通过"，而它的盲点是"为了让测试通过，设计变得更糟了"。这正是把验证交给机器之后出现的新 review 对象，不是 review 代码对不对，而是 review 测试本身是否可以被空洞实现绕过，即同义反复测试。Böckeler 在那篇被引较广的 SDD 综述里也强调了这层核验负担：她引用 Spec Kit 文档里的一句话，提醒使用者的角色"不只是引导（steer），更是核验（verify）：每个阶段都要反思和打磨"；她同时指出，在真实代码库里长期维护规格、维护成本随时间如何变化，目前还缺少实践报告、存在很大不确定性。把 review 从代码移到 schema、spec、测试这三套制品上，再加上 review 这三套制品所依据的校验机制本身，就是协同要付的真实代价。它不是协同自动消除了 review 负担，而是协同把 review 负担换了形态、重新分布，并把分布后的几份都压到团队里那个有能力定义语义、写规格、写测试的资深角色身上。</p>
+
+    <h2>协同不解决的事情</h2>
+
+    <p>三条边界协同搭起了 AI 编程工作流的工程主干，但有一些问题是三种边界都无法解决的，交代清楚以避免读者把三条边界当成银弹。</p>
+
+    <p>第一件是<strong>边界本身的失败模式</strong>。三种边界各自有内部的失败模式：DDD 的统一语言归属问题（谁来定术语），SDD 的 spec drift，TDD 的 tautological tests。这些失败模式不会因为协同就自动消失，反而可能被放大。语义边界的统一语言错了，会沿着信息流污染下游两道边界，最终固化成一份"测试全绿但功能不对"的系统。协同增益的前提是每道边界各自健康，具体机制见第 7 章。</p>
+
+    <p>第二件是<strong>工具生态的时效性</strong>。全书写作时间戳是 2026-06-25。Spec Kit（2025-09）、Kiro（2025-07）、Pocock skill（2025-11）三套工具加起来不到一岁，具体形态在半年到一年里几乎肯定会变。本章给出的配置示例是写作时点的真实工具形态，ANCHORS.md 登记了所有工具的版本锚点和 archive.org 快照。Evans 在 2024 年的演讲里提醒过，这个领域里任何结论的时效都很短，这条提醒放在三条边界协同的工具层尤其成立。</p>
+
+    <p>第三件是<strong>团队与组织问题</strong>。三种边界是工程机制，工程机制需要人去执行：统一语言需要业务方和工程师共同维护，规格需要产品经理和开发者共同审核，测试套件需要团队整体尊重。这些协作前提是组织管理问题，不是工程机制本身能解决的。Osmani 给出的 CTO 调查是直接证据：Final Round AI 2025-08 调查的 18 位 CTO 里，16 位报告生产事故直接由 AI 生成代码引发，原话是"AI promised to make us all 10x developers, but instead it's making juniors into prompt engineers and seniors into code janitors cleaning up AI's mess"。三条边界协同不解决这个问题，反而会让它加剧，因为三条边界要求团队里有能够定义语义、写规格、维护测试的资深角色。</p>
+
+    <p>第四件是<strong>开放的方法论争论</strong>：spec drift 长期怎么治理，测试套件归谁，专用模型 vs 通用模型的取舍，SDD 是 BDD 的工程化复刻还是瀑布的复仇。这些争论见第 9 章。三条边界协同是目前工程上较完整的形态，不是终极答案。</p>
+
+    <p>本章把两侧三层的框架组织成一条六段工作流，给出三条边界级联约束、级联增益的结构，并用一套构造性的 schema + spec + TDD skill 配置示例展示它在工具层的可能形态，最后交代了协同要付的成本（术语翻译、校验重叠、规格治理）以及协同不能解决的四件事。协同带来的级联增益和它要付的成本，在工程上是同一件事的两面。</p>
+
+    <div class="chapter-nav">
+      <a href="../chapters/05-tdd-verification.html"><span class="nav-label">上一章</span>TDD — 验证边界</a>
+      <a href="../chapters/07-failure-modes.html"><span class="nav-label">下一章</span>各自的失败模式</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

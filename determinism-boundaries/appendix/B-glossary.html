@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>B 术语对照 · 确定性边界</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">极限工坊·方法卷</div>
+    <div class="sidebar-subtitle">M1 · 确定性边界</div>
+
+    <div class="sidebar-group">目录</div>
+    <ul>
+      <li><a href="../index.html">封面与阅读路径</a></li>
+      <li><a href="../chapters/00-preface.html">前言</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part I · 命题</div>
+    <ul>
+      <li><a href="../chapters/01-probabilistic-coding.html">01 概率编程的当代处境</a></li>
+      <li><a href="../chapters/02-deterministic-boundary.html">02 确定性边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part II · 三种边界</div>
+    <ul>
+      <li><a href="../chapters/03-ddd-semantic.html">03 DDD — 语义边界</a></li>
+      <li><a href="../chapters/04-sdd-contract.html">04 SDD — 契约边界</a></li>
+      <li><a href="../chapters/05-tdd-verification.html">05 TDD — 验证边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part III · 协同</div>
+    <ul>
+      <li><a href="../chapters/06-synthesis.html">06 三种边界的协同</a></li>
+      <li><a href="../chapters/07-failure-modes.html">07 各自的失败模式</a></li>
+      <li><a href="../chapters/08-applicability.html">08 方法的适用范围与局限</a></li>
+      <li><a href="../chapters/09-open-questions.html">09 开放争论</a></li>
+      <li><a href="../chapters/10-epilogue.html">10 结语</a></li>
+    </ul>
+
+    <div class="sidebar-group">附录</div>
+    <ul>
+      <li><a href="../appendix/A-tool-landscape.html">A 工具图谱</a></li>
+      <li><a href="../appendix/B-glossary.html">B 术语对照</a></li>
+      <li><a href="../appendix/C-further-reading.html">C 进一步阅读</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <h1>附录 B 术语对照</h1>
+
+    <p>本附录给出关键术语的中英对照，并就若干易混术语做短辨析。术语首次出现时正文已用括号注英文，本附录是反向索引。译名原则遵循系列基准：优先采用社区成熟译法，作者借词或自创译法在文末"译名说明"段公开承认。方法论本身的解释在各章正文里，本附录只稳定术语映射，并做几组易混术语的辨析。</p>
+
+    <h2>方法论核心术语</h2>
+
+    <p>三套方法论的核心词汇。源流和工程含义在第 3 至第 5 章展开，本节只列稳定译名。</p>
+
+    <dl>
+      <dt>DDD — Domain-Driven Design</dt>
+      <dd>领域驱动设计。Evans 2003 年提出，核心药方是统一语言与限界上下文。对应"语义边界"：决定概率系统被允许理解什么。</dd>
+
+      <dt>Ubiquitous Language</dt>
+      <dd>统一语言。开发者与领域专家共享、扎根于领域模型的精确词汇。Fowler 的判定：词汇不齐意味着语义没收敛。</dd>
+
+      <dt>Bounded Context</dt>
+      <dd>限界上下文。模型边界的显式划分，划定统一语言的适用范围。沿用 Sigl 的扩展：同时是 agent 的认知边界：超出边界的术语无法被正确推理。</dd>
+
+      <dt>Anti-Corruption Layer（ACL）</dt>
+      <dd>防腐层。两个上下文之间的翻译层，防止上游模型被下游污染。AI 编程语境里常以 schema 转换、适配器、契约校验的形式出现。</dd>
+
+      <dt>Context Mapping</dt>
+      <dd>上下文映射。多个限界上下文之间的关系图。仅在第 3 章引用 ACL 作为典型形态。</dd>
+
+      <dt>SDD — Spec-Driven Development</dt>
+      <dd>规格驱动开发。2025 下半年被广泛讨论的工程词，把"先写规格、再生成代码"作为方法论主张。对应"契约边界"：决定概率系统的输出在哪个接口上被校验。</dd>
+
+      <dt>TDD — Test-Driven Development</dt>
+      <dd>测试驱动开发。Beck 提出的 Red-Green-Refactor 循环。对应"验证边界"：决定概率系统的提议是否被接受为交付物。</dd>
+
+      <dt>Red-Green-Refactor</dt>
+      <dd>红-绿-重构。TDD 的三段循环：先写失败的测试（红），再写最小实现让它通过（绿），最后不改变行为地优化结构（重构）。</dd>
+
+      <dt>EARS Syntax — Easy Approach to Requirements Syntax</dt>
+      <dd>EARS 语法。Mavin 等人 2009 年提出的需求句式规范，用 WHEN / WHILE / IF / WHERE 四种模板把需求约束成可枚举的行为分支。AWS Kiro 把它搬到了 agent 主要消费的语境里。</dd>
+
+      <dt>BDD — Behavior-Driven Development</dt>
+      <dd>行为驱动开发。SDD 的方法论前身，Given-When-Then 句式既能被人读又能被 Cucumber 这类工具直接执行。Böckeler 用"面向行为"承认这条同源。</dd>
+    </dl>
+
+    <h2>AI 编程时代的新概念</h2>
+
+    <p>2024-2026 年间随 LLM 编程兴起进入工程词汇表的术语。多数还没有稳定中文译法，本节给出采用的版本。</p>
+
+    <dl>
+      <dt>vibe coding</dt>
+      <dd>感觉编程（保留原文）。Karpathy 2025 年 2 月命名的实践：完全交给 LLM 输出、不做审查、把报错粘回去让模型自修。</dd>
+
+      <dt>Upfront Specification Impossibility（USI）</dt>
+      <dd>前置规格不可能性。Fowler 与 Joshi 2025 年的命题：抽象发现阶段，第一版规格至多是一个假设，不可能在编码开始前就被定死。是 SDD 区别于瀑布的工程依据。</dd>
+
+      <dt>Spec Drift</dt>
+      <dd>规格漂移。规格与实现长期偏离、无人对账的状态。Spec Kit 的 <code>/speckit.converge</code> 命令、Kiro 的 hooks 都是对账机制。</dd>
+
+      <dt>Tautological Tests</dt>
+      <dd>同义反复测试。Adamo Jr. 指出的失败模式：测试与实现同构，必然通过，无法承担独立验证。又称"转录型测试"。</dd>
+
+      <dt>Fail-to-Pass / Pass-to-Pass</dt>
+      <dd>失败转通过 / 通过保持通过。SWT-Bench 与 e-Otter++ 的指标：前者衡量测试能否真正抓到 bug，后者衡量在已通过用例上是否稳定通过。fail-to-pass 率是判断"测试是否在验证意图"的关键数字。</dd>
+
+      <dt>Probabilistic vs Deterministic</dt>
+      <dd>概率（系统） vs 确定（系统）。全书的核心二分。Khalili 的命题 "probabilistic agents propose; deterministic models dispose" 全书统一译为"概率系统提议，确定性系统裁决"：dispose 取"裁决"义，主语统一为"系统"而非"模型"，与系列三卷的统称对齐。第 3 章在 DDD 战术层把"确定性系统"具体落到领域模型（聚合、实体、不变量）上，但术语口径仍以"系统"为准。</dd>
+
+      <dt>Context Window</dt>
+      <dd>上下文窗口。LLM 单次推理能消费的 token 数上限。需要关注的是注意力机制在窗口变长时不可靠地使用相关信息这一性质。</dd>
+
+      <dt>Attention Mechanism</dt>
+      <dd>注意力机制。Transformer 的核心结构，注意力容量有限是 prompt 变长时焦点稀释的根因，也是限界上下文在 AI 编程时代具有工程意义的底层原因。</dd>
+
+      <dt>Agent Loop / Tool Use</dt>
+      <dd>agent 循环 / 工具调用。agent 持续"读上下文 → 调工具 → 把结果写回上下文 → 决定下一步"的循环。讨论验证瓶颈时，它是产出速度超过推理速度的具体载体。</dd>
+
+      <dt>Validation vs Transcription</dt>
+      <dd>验证 vs 转录。Adamo Jr. 的二分：验证表达"系统应该做什么"，转录描述"系统现在做什么"。LLM 生成测试天然倾向转录，因生成路径是"先读代码再写测试"。</dd>
+    </dl>
+
+    <h2>方法论角色重估相关</h2>
+
+    <p>讨论"方法论在 AI 编程时代的角色重估"时反复使用的工程概念。</p>
+
+    <dl>
+      <dt>Bottleneck Migration</dt>
+      <dd>瓶颈迁移。LLM 让代码生产变廉价后，瓶颈从"产出"迁移到"验证"、从"偶然复杂度"迁移到"本质复杂度"、从"写代码"迁移到"推理代码"。第 1 章展开这条命题。</dd>
+
+      <dt>Accidental vs Essential Complexity</dt>
+      <dd>偶然复杂度 vs 本质复杂度。Brooks 1986 年《No Silver Bullet》的区分。Fowler 与 Joshi 2025 年用它给 LLM 能力画线：擅长消化偶然复杂度，无法替代本质复杂度。</dd>
+
+      <dt>Schema-as-Contract</dt>
+      <dd>契约即 schema。把接口契约表达成机器可校验的 schema（TypeScript 类型、OpenAPI、Protobuf 等），让 agent 输出在接口边界被自动验证。</dd>
+
+      <dt>Spec-First / Spec-Anchored / Spec-As-Source</dt>
+      <dd>Böckeler 三层分类。Spec-first（规格先行）：实现前写出，工作流往下走时退场；Spec-anchored（规格锚定）：任务完成后保留，与代码双向对账；Spec-as-source（规格即源）：规格作为唯一事实源，代码完全由规格派生。是否退化为瀑布，是第 4、第 9 章的关键判断。</dd>
+
+      <dt>Cognitive Boundary</dt>
+      <dd>认知边界。Sigl 对限界上下文的扩展：不只是模型边界，还是人与 AI 共同工作的认知单元：边界内术语可被稳定推理，跨边界需显式翻译。</dd>
+
+      <dt>Memory Bank / Project-Level Context</dt>
+      <dd>项目级上下文。Böckeler 对"跨任务稳定、描述整个项目而非单个功能的知识"的命名，与针对单次任务的 spec 形成两层区分。AGENTS.md 与 CLAUDE.md 是典型载体。</dd>
+    </dl>
+
+    <h2>易混术语辨析</h2>
+
+    <p>本节结论先行：先给判断，再展开理由。</p>
+
+    <p><strong>SDD 与 TDD 非互斥，而是不同位置的边界。</strong>SDD 在实现前定义接口契约，裁决 agent 输出的形态；TDD 在实现后裁决行为，判定输出的正确性。契约先于实现，验证后于实现。一个工作流可以同时是 spec-anchored（保留规格做对账）与 Red-Green-Refactor（用测试做最终裁决）。</p>
+
+    <p><strong>AGENTS.md / CLAUDE.md 与 Spec 文件是两层不同的制品。</strong>前两者是项目级上下文层：跨任务稳定、描述整个项目，每启动一个 agent 都会被读入；后者是任务级规格层：针对单次功能开发、临时制品、用完对账后归档或演化。项目级上下文不取代任务级规格，反之亦然。把它们混为一层（用 AGENTS.md 写单次任务规格，或用 spec 文件累积项目知识），是 SDD 落地时常见的失败模式。</p>
+
+    <p><strong>Ubiquitous Language 与 Glossary 是两种不同的东西。</strong>统一语言是团队与领域专家共享、扎根于领域模型的语义契约，裁决词义、代码标识、边界归属；术语对照表只是文档级的术语翻译索引，没有领域模型背书。统一语言错了，整个上下文的术语会沿信息流污染下游；术语对照表错了，影响仅限于文档理解。把术语对照表当作统一语言，是 DDD 落地时的常见降级。</p>
+
+    <p><strong>Validation 与 Transcription 的区别是"测试是否在表达意图"。</strong>验证写"系统应该做什么"，意图驱动、独立于实现；转录写"系统现在做什么"，实现驱动、与代码同构。同构测试必然通过，无法承担独立验证。判断 LLM 生成测试的判定线：先问是验证还是转录，再问是否通过。</p>
+
+    <h2>译名说明</h2>
+
+    <p>本节公开承认采用的非共识译法与借词。</p>
+
+    <p><strong>语义边界 / 契约边界 / 验证边界</strong>：三个名词权威性不同质，分别交代。<strong>语义边界</strong>不是本书生造——DDD 社区长期把限界上下文描述为"语义边界 / 语言边界（semantic boundary / linguistic boundary）"，根在 Fowler 对限界上下文的定性（统一语言改变之处即边界），属社区既有说法，本书沿用，把 DDD 在三元框架中的位置定名为语义边界。<strong>契约边界</strong>与<strong>验证边界</strong>没有同等强度的业界对应词：SDD 圈有"契约测试（contract testing）""schema 即契约"等成熟词，TDD 圈有"测试即规格"，但把 SDD、TDD 各自概括为一道与语义边界对称的"边界"，是本书在 Khalili 命题（概率系统提议、确定性系统裁决）下所做的对称命名，非业界既有范畴。三者合称"三种确定性边界"同属本书的组织框架，引用时不表述为业界公认分类。</p>
+
+    <p><strong>vibe coding</strong>：保留原文不译。Karpathy 的原推文是唯一源点，翻译会损失命名来源精确性；社区无稳定共识译法（"感觉编程""氛围编程"等候选均未被接受）；保留原文与英文一手源（GitHub Blog、AWS Kiro 官方博客、arXiv 综述）用词一致。</p>
+
+    <p><strong>Upfront Specification Impossibility（USI）</strong>：自译为"前置规格不可能性"。Fowler 与 Joshi 对谈里提出的概念，原文未独立命名，此处译法为自创，承认非共识。</p>
+
+    <p><strong>Cognitive Boundary</strong>：译为"认知边界"。Sigl 把限界上下文扩展为认知边界，此处沿用此译；社区尚无固定译法，属临时译名。</p>
+
+    <p><strong>Spec Drift / Bottleneck Migration</strong>：分别译为"规格漂移""瓶颈迁移"。前者沿用 model drift / data drift 的"漂移"模式；后者"迁移"对应 migration 在系统层面的标准译法。</p>
+
+    <p><strong>Fail-to-Pass / Pass-to-Pass</strong>：保留原文连字符形式作为主词。SWT-Bench / e-Otter++ 论文里的指标名，保留原文便于读者回溯。</p>
+
+    <div class="chapter-nav">
+      <a href="../appendix/A-tool-landscape.html"><span class="nav-label">上一章</span>A 工具图谱</a>
+      <a href="../appendix/C-further-reading.html"><span class="nav-label">下一章</span>C 进一步阅读</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

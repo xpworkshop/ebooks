@@ -1,0 +1,14 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*~
+\#*\#
+.\#*
+.*.swp
+
+# Python (generate_figures.py)
+__pycache__/
+*.pyc
+
+# Local scratch
+.scratch/

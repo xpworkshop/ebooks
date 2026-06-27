@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>前言：为什么是这三个 · 确定性边界</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">极限工坊·方法卷</div>
+    <div class="sidebar-subtitle">M1 · 确定性边界</div>
+
+    <div class="sidebar-group">目录</div>
+    <ul>
+      <li><a href="../index.html">封面与阅读路径</a></li>
+      <li><a href="../chapters/00-preface.html">前言</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part I · 命题</div>
+    <ul>
+      <li><a href="../chapters/01-probabilistic-coding.html">01 概率编程的当代处境</a></li>
+      <li><a href="../chapters/02-deterministic-boundary.html">02 确定性边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part II · 三种边界</div>
+    <ul>
+      <li><a href="../chapters/03-ddd-semantic.html">03 DDD — 语义边界</a></li>
+      <li><a href="../chapters/04-sdd-contract.html">04 SDD — 契约边界</a></li>
+      <li><a href="../chapters/05-tdd-verification.html">05 TDD — 验证边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part III · 协同</div>
+    <ul>
+      <li><a href="../chapters/06-synthesis.html">06 三种边界的协同</a></li>
+      <li><a href="../chapters/07-failure-modes.html">07 各自的失败模式</a></li>
+      <li><a href="../chapters/08-applicability.html">08 方法的适用范围与局限</a></li>
+      <li><a href="../chapters/09-open-questions.html">09 开放争论</a></li>
+      <li><a href="../chapters/10-epilogue.html">10 结语</a></li>
+    </ul>
+
+    <div class="sidebar-group">附录</div>
+    <ul>
+      <li><a href="../appendix/A-tool-landscape.html">A 工具图谱</a></li>
+      <li><a href="../appendix/B-glossary.html">B 术语对照</a></li>
+      <li><a href="../appendix/C-further-reading.html">C 进一步阅读</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <h1>前言：为什么是这三个</h1>
+
+    <p>2024 到 2025 年，两套成熟方法论与一套正在成形的实践，几乎在同一时间窗口里被重新估量。DDD 与 TDD 相隔二十年的原始提出者公开回到这个话题，规格驱动开发（SDD）则作为一套不满一岁的实践被推到前台。</p>
+
+    <p>Eric Evans 和 Martin Fowler，DDD 早期最具影响力的两位推广者，分别在 2024 和 2025 年公开表态，认为 DDD 在 LLM 时代不是过时了，而是变得<strong>更必要</strong>。Thoughtworks 在 2025 年底把 Spec-Driven Development 列为年度关键范式。Kent Beck 在 Pragmatic Engineer 的访谈里说，TDD 在 AI 编程时代"回来了，而且是真正地回来了"。</p>
+
+    <p>这种巧合要么是行业叙事的过度联系，要么背后有结构性的共同原因。本书的前提判断是后者。</p>
+
+    <h2>三套方法论的统一命题</h2>
+
+    <p>把 DDD、SDD、TDD 写成三篇独立的综述装订成一册，是最省力的写法，也是最没价值的写法。读者看完之后能记住的，至多是"三个方法论在 AI 时代都还重要"，而这句话是废话，是任何 2026 年的技术媒体都会写的标题。</p>
+
+    <p>这本书要做的事不同。它要把三个方法论放在<strong>同一条统一命题</strong>下展开：当 LLM 进入软件架构，软件质量的承载点从"代码本身"迁移到"对概率系统的确定性约束"。三套方法论各自在这个迁移里扮演不同的角色：各自在哪一层提供确定性、各自能挡住什么类型的失败、各自在哪里失效。</p>
+
+    <p>软件质量的承载点向"对概率系统的确定性约束"迁移，这条判断不出自某一篇文章。它是 2024 到 2026 年间学术界、主流社区与一线专家在不同位置上各自给出、逐渐汇拢的观察，第 1 章按时间顺序梳理这条演变。Alireza Rahmani Khalili 在 2025 年 10 月写下的一句话，把这层约束概括得很凝练，本书借它作为命题的一处旁证：</p>
+
+    <blockquote>
+      <p>Probabilistic agents propose; deterministic models dispose.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">概率系统提议，确定性系统裁决。</p>
+    </blockquote>
+
+    <p>本书把这条命题拆成三个工程位置来讲。需要先说明：下面这套"语义／契约／验证"的三层切法，是本书采用的组织框架，不是业界既成的公认分类。</p>
+
+    <ul>
+      <li><strong>语义边界（DDD）</strong>：决定概率系统被允许理解什么。统一语言、限界上下文、防腐层在这一层把"意义"约束住。</li>
+      <li><strong>契约边界（SDD）</strong>：决定概率系统的输出在哪个接口上被校验。规格从文档升级为可执行的契约。</li>
+      <li><strong>验证边界（TDD）</strong>：决定概率系统的每一次提议是否被接受。测试套件是确定性裁决的最后一道检查点。</li>
+    </ul>
+
+    <p>三种边界不是彼此冗余的重复，各自拦截不同类型的失败。三者装在一起讲，是因为只有三者协同才构成完整的 AI 编程工作流。</p>
+
+    <h2>本书不展开的议题</h2>
+
+    <p>有些问题本书不展开。</p>
+
+    <p>不解决"哪个工具最好"的问题。本书会涉及 GitHub Spec Kit、AWS Kiro、Cursor、Claude Code、SWE-agent、AGENTS.md 约定，但只作为方法论落地的载体，不展开横向评测。工具生态每个季度都在变，今天评出的"最佳"在半年后多半失效。</p>
+
+    <p>不解决"是否应该采纳某个方法论"的问题。本书把每个方法论的成立条件、失效边界、内部张力逐一展开，但不下"该用 / 不该用"的结论。这个判断只有读者结合自己的工程语境才有资格做。</p>
+
+    <p>不解决"AI 编程的未来是什么"的问题。Eric Evans 在 2024 年的演讲里提醒过，这个领域的判断时效很短，1990 年代末的 Web 开发初期也是这样。本书所有的工具相关判断打 2026-06-25 时间戳，半年后部分内容就会过时。这不是缺陷，是这个领域的特征。</p>
+
+    <h2>目标读者与前置认知</h2>
+
+    <p>预设读者已经使用过 Claude Code、Cursor、Codex 这类 AI 编程工具，对 vibe coding 的失败有体感：可能是 AI 改了不应该改的代码、生成的测试通过但功能不对、重构时引入了隐藏耦合。这些体感是本书讨论的起点，不是结论。</p>
+
+    <p>预设读者对 DDD 和 TDD 至少听过名字。本书不讲 Red-Green-Refactor 的基础流程，也不讲聚合根和实体的入门定义。每章会从源流开始讲，但目标是讲"AI 时代的新角色"，不是讲方法论本身的教学手册。</p>
+
+    <p>不预设读者是 DDD 专家或 TDD 专家。第 3-5 章的写法是"假设你听过，但没真正想清楚它在 AI 时代为什么被重估"。</p>
+
+    <h2>引用规范</h2>
+
+    <p>每条外部引用都精确到原始 URL、作者、发布日期与 archive.org 快照，集中登记在 <code>ANCHORS.md</code>，读者可按图索骥核对。本书涉及的工具生态（Spec Kit、Kiro、Claude Code 等）时效性强，所有工具相关判断打 2026-06-25 时间戳；上游发版后部分链接会失效或语义漂移，使用前请核对最新版本。</p>
+
+    <p>对未独立取得一手核对的资料（如受平台限制、登录墙阻挡的 X / LinkedIn / Reddit 内容），<code>ANCHORS.md</code> 已标注未取得原文的原因，引用时仅在搜索摘要或二手转述范围内使用。</p>
+
+    <h2>阅读路径</h2>
+
+    <p>本书三层结构对应三种阅读路径。</p>
+
+    <p><strong>只想理解命题的读者</strong>：读第 1-2 章即可。这两章交代"为什么是确定性边界"，是全书的核心。</p>
+
+    <p><strong>关注某一方法论的读者</strong>：可以跳读第 3、4、5 章里的对应章节。三章各自独立成篇，不强制按顺序读。</p>
+
+    <p><strong>想把三套方法论落到工程实践的读者</strong>：第 6-8 章是必读，这是本书最区别于三篇独立综述的部分。协同、失败模式、开放争论三章构成一个整体，回答"三者拼在一起会发生什么"。</p>
+
+    <p>附录 A 工具图谱是按方法论语族归类的工具速查表，可作为读完正文后的落地参考。</p>
+
+    <h2>判断的时间尺度</h2>
+
+    <p>本书不打算给出终极判断。在行业叙事对"AI 编程方法论"过度简化的当下，本书的目标更克制：把 DDD、SDD、TDD 在 2024-2026 这段时间里被重新估量的真实证据梳理出来，让读者看到三套方法论背后那条统一的结构：确定性边界。</p>
+
+    <p>这条结构在未来一两年会不会变，不是本书能预言的。Evans 说这个领域像 1990 年代末的 Web 开发：那个时期很多判断两年后就失效了，但有些判断（比如"HTML 应当语义化"）活到了今天。本书的目标是写后者。</p>
+
+    <div class="chapter-nav">
+      <a href="../index.html"><span class="nav-label">返回</span>封面</a>
+      <a href="../chapters/01-probabilistic-coding.html"><span class="nav-label">下一章</span>概率编程的当代处境</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

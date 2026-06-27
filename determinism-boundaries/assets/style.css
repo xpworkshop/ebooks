@@ -1,0 +1,476 @@
+/* ============================================================
+   LuckyClaw 电子书共享样式 v1.0
+   首次在 ebook-openclaw-vol2 使用，后续电子书复制即可
+   关键设计：多页章节结构 + A4 打印友好 + 代码块不溢出
+   ============================================================ */
+
+:root {
+  --bg: #0b0d12;
+  --bg-elev: #11141b;
+  --bg-code: #0a0d14;
+  --border: #1f2430;
+  --border-soft: #161a23;
+  --fg: #d7dbe3;
+  --fg-soft: #9aa3b2;
+  --fg-faint: #6a7383;
+  --accent: #7c9cff;
+  --accent-soft: #4a6ddb;
+  --warn: #f5a742;
+  --ok: #68c887;
+  --danger: #f26c6c;
+  --max-content: 880px;
+  --sidebar-w: 280px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Layout ── */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg-elev);
+  border-right: 1px solid var(--border);
+  padding: 24px 18px;
+  overflow-y: auto;
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  flex-shrink: 0;
+}
+
+.sidebar-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
+  margin: 0 0 4px;
+}
+.sidebar-subtitle {
+  font-size: 12px;
+  color: var(--fg-faint);
+  margin: 0 0 20px;
+}
+
+.sidebar-group {
+  font-size: 11px;
+  color: var(--fg-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin: 18px 0 6px;
+  padding: 0 6px;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.sidebar li { margin: 2px 0; }
+.sidebar a {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: var(--fg-soft);
+  text-decoration: none;
+  font-size: 13.5px;
+  transition: background .15s, color .15s;
+}
+.sidebar a:hover { background: var(--border-soft); color: var(--fg); }
+.sidebar a.active {
+  background: rgba(124, 156, 255, 0.12);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.main {
+  flex: 1;
+  max-width: var(--max-content);
+  margin: 0 auto;
+  padding: 40px 48px 80px;
+}
+
+/* ── Typography ── */
+h1, h2, h3, h4 {
+  color: var(--fg);
+  line-height: 1.35;
+  font-weight: 600;
+}
+h1 { font-size: 28px; margin: 0 0 24px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+h2 { font-size: 22px; margin: 40px 0 14px; }
+h3 { font-size: 17px; margin: 28px 0 10px; color: var(--fg); }
+h4 { font-size: 15px; margin: 20px 0 8px; color: var(--fg-soft); }
+
+p { margin: 10px 0 14px; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+strong { color: var(--fg); font-weight: 600; }
+em { color: var(--fg); font-style: italic; }
+
+ul, ol { padding-left: 22px; margin: 10px 0 16px; }
+li { margin: 4px 0; }
+
+blockquote {
+  margin: 16px 0;
+  padding: 12px 18px;
+  border-left: 3px solid var(--accent-soft);
+  background: var(--border-soft);
+  color: var(--fg-soft);
+  border-radius: 0 6px 6px 0;
+}
+
+/* ── Chapter figures (方法卷 M1+) ── */
+.chapter-figure {
+  margin: 24px 0 28px;
+  text-align: center;
+}
+.chapter-figure img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0;
+}
+.chapter-figure figcaption {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--fg-faint);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+/* ── Code ── */
+code {
+  font-family: "SF Mono", "JetBrains Mono", "Menlo", Consolas, monospace;
+  font-size: 13px;
+  background: var(--bg-code);
+  color: #e4e8f0;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-soft);
+}
+
+pre {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-size: 12.5px;
+  line-height: 1.55;
+  margin: 14px 0 20px;
+  max-width: 100%;
+}
+pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+  color: #e4e8f0;
+}
+
+.code-caption {
+  font-size: 12px;
+  color: var(--fg-faint);
+  margin: -14px 0 18px;
+  font-style: italic;
+}
+
+/* ── Tables ── */
+.table-wrap { overflow-x: auto; margin: 14px 0 22px; }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13.5px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+th, td {
+  border-bottom: 1px solid var(--border-soft);
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: var(--bg-elev);
+  color: var(--fg);
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+}
+tr:last-child td { border-bottom: none; }
+
+/* ── Callouts ── */
+.callout {
+  margin: 18px 0;
+  padding: 14px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+}
+.callout-title {
+  font-weight: 600;
+  margin: 0 0 6px;
+  font-size: 13.5px;
+}
+.callout.warn { border-color: rgba(245, 167, 66, 0.3); }
+.callout.warn .callout-title { color: var(--warn); }
+.callout.ok { border-color: rgba(104, 200, 135, 0.3); }
+.callout.ok .callout-title { color: var(--ok); }
+.callout.danger { border-color: rgba(242, 108, 108, 0.3); }
+.callout.danger .callout-title { color: var(--danger); }
+
+/* ── Source anchor (用于标注章节依据的源码路径) ── */
+.src-anchor {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--fg-faint);
+  background: var(--bg-code);
+  border: 1px solid var(--border-soft);
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin: 0 2px;
+  font-family: "SF Mono", Menlo, monospace;
+}
+
+/* ── Chapter navigation (prev/next) ── */
+.chapter-nav {
+  margin-top: 60px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+.chapter-nav a {
+  flex: 1;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elev);
+  color: var(--fg-soft);
+  transition: border-color .15s, color .15s;
+  max-width: 48%;
+}
+.chapter-nav a:hover {
+  border-color: var(--accent-soft);
+  color: var(--fg);
+  text-decoration: none;
+}
+.chapter-nav .nav-label {
+  display: block;
+  font-size: 11px;
+  color: var(--fg-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+.chapter-nav .next { text-align: right; }
+
+/* ── Cover (index) ── */
+.cover {
+  text-align: center;
+  padding: 60px 20px 40px;
+}
+.cover-title {
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--fg);
+  margin: 0 0 8px;
+  letter-spacing: -0.01em;
+}
+.cover-subtitle {
+  font-size: 18px;
+  color: var(--fg-soft);
+  margin: 0 0 8px;
+}
+.cover-meta {
+  font-size: 13px;
+  color: var(--fg-faint);
+  margin: 24px 0 0;
+}
+
+.toc-part {
+  margin: 36px 0 12px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.toc-list {
+  list-style: none;
+  padding: 0;
+}
+.toc-list li {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+.toc-list li:last-child { border-bottom: none; }
+.toc-num {
+  color: var(--fg-faint);
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  flex-shrink: 0;
+  width: 42px;
+}
+.toc-title { flex: 1; color: var(--fg); }
+.toc-title a { color: var(--fg); }
+.toc-hint {
+  color: var(--fg-faint);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/* ── Responsive ── */
+@media (max-width: 960px) {
+  .layout { flex-direction: column; }
+  .sidebar {
+    width: 100%;
+    max-height: none;
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .main { padding: 24px 20px 60px; }
+}
+
+/* ============================================================
+   PRINT / PDF 规则（weasyprint 重点验证）
+   ------------------------------------------------------------
+   此部分是所有电子书的 PDF 渲染基线，首次验证通过后不要乱改
+   ============================================================ */
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm 16mm;
+  /* 不在此处用 counter(page) 编页码：分章渲染时各段计数器各自从 1 起、互不连续，
+     且封面/前言/正文需要三段不同编号。页码改由渲染后的 stamp_page_numbers.py
+     按物理页区间统一加（封面无 / 前言罗马 / 正文+附录连续阿拉伯）。
+     详见 assets/html2pdf.sh 与 ebook-writing-guide.md 第 6 节。 */
+}
+
+@media print {
+  /* Chrome/Chromium 打印默认剥离背景色，必须强制保留，否则代码块/表头/callout 底纹丢失 */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  html, body {
+    background: #fff;
+    color: #1a1d24;
+    font-size: 10.5pt;
+    line-height: 1.55;
+  }
+
+  /* 隐藏侧栏与章节导航 */
+  .sidebar, .chapter-nav, .no-print { display: none !important; }
+
+  .layout { display: block; }
+  .main {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* 字体与颜色（打印用浅色） */
+  h1, h2, h3, h4, strong, em { color: #0e1118; }
+  h1 { font-size: 22pt; border-bottom-color: #ccc; page-break-after: avoid; }
+  h2 { font-size: 16pt; page-break-after: avoid; margin-top: 24pt; }
+  h3 { font-size: 13pt; page-break-after: avoid; }
+  h4 { font-size: 11pt; color: #444; }
+
+  p, li, td { color: #1a1d24; }
+  a { color: #2a4fb8; }
+
+  /* 代码块：强制换行，不要横向溢出 */
+  pre, code {
+    background: #f4f5f7 !important;
+    border-color: #d5d8de !important;
+    color: #1a1d24 !important;
+  }
+  pre {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    page-break-inside: avoid;
+    font-size: 9pt;
+    line-height: 1.45;
+  }
+  code {
+    word-break: break-word;
+    padding: 1px 4px;
+  }
+
+  /* 表格：固定布局避免列宽溢出 */
+  table {
+    table-layout: fixed;
+    width: 100% !important;
+    font-size: 9.5pt;
+    page-break-inside: auto;
+  }
+  th, td {
+    word-wrap: break-word;
+    word-break: break-word;
+    padding: 6pt 8pt;
+    border-bottom-color: #e0e3e8;
+  }
+  th { background: #eef1f5; color: #0e1118; }
+  tr { page-break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+
+  /* 引用 / callout：浅色版 */
+  blockquote {
+    background: #f4f5f7;
+    border-left-color: #6a7383;
+    color: #333;
+  }
+  .callout {
+    background: #f4f5f7;
+    border-color: #d5d8de;
+    page-break-inside: avoid;
+  }
+
+  /* 图片 */
+  img, svg {
+    max-width: 100% !important;
+    max-height: 160mm !important;
+    height: auto !important;
+    page-break-inside: avoid;
+  }
+
+  /* 章节页起始换页 */
+  .chapter-start { page-break-before: always; }
+
+  /* 封面 */
+  .cover { padding: 20pt 0; }
+  .cover-title { font-size: 28pt; color: #0e1118; }
+  .cover-subtitle { color: #333; }
+
+  /* 行内源码路径标签 */
+  .src-anchor {
+    background: #eef1f5;
+    border-color: #d5d8de;
+    color: #555;
+  }
+
+  /* 分页控制 */
+  h1 + *, h2 + *, h3 + * { page-break-before: avoid; }
+  ul, ol { page-break-inside: auto; }
+  li { page-break-inside: avoid; }
+}

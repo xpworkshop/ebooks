@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>SDD — 契约边界 · 确定性边界</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">极限工坊·方法卷</div>
+    <div class="sidebar-subtitle">M1 · 确定性边界</div>
+
+    <div class="sidebar-group">目录</div>
+    <ul>
+      <li><a href="../index.html">封面与阅读路径</a></li>
+      <li><a href="../chapters/00-preface.html">前言</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part I · 命题</div>
+    <ul>
+      <li><a href="../chapters/01-probabilistic-coding.html">01 概率编程的当代处境</a></li>
+      <li><a href="../chapters/02-deterministic-boundary.html">02 确定性边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part II · 三种边界</div>
+    <ul>
+      <li><a href="../chapters/03-ddd-semantic.html">03 DDD — 语义边界</a></li>
+      <li><a href="../chapters/04-sdd-contract.html">04 SDD — 契约边界</a></li>
+      <li><a href="../chapters/05-tdd-verification.html">05 TDD — 验证边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part III · 协同</div>
+    <ul>
+      <li><a href="../chapters/06-synthesis.html">06 三种边界的协同</a></li>
+      <li><a href="../chapters/07-failure-modes.html">07 各自的失败模式</a></li>
+      <li><a href="../chapters/08-applicability.html">08 方法的适用范围与局限</a></li>
+      <li><a href="../chapters/09-open-questions.html">09 开放争论</a></li>
+      <li><a href="../chapters/10-epilogue.html">10 结语</a></li>
+    </ul>
+
+    <div class="sidebar-group">附录</div>
+    <ul>
+      <li><a href="../appendix/A-tool-landscape.html">A 工具图谱</a></li>
+      <li><a href="../appendix/B-glossary.html">B 术语对照</a></li>
+      <li><a href="../appendix/C-further-reading.html">C 进一步阅读</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <h1>04 SDD — 契约边界</h1>
+
+    <p>第 3 章讲了语义边界，即决定概率系统被允许理解什么。本章接下去讲契约边界：决定概率系统的输出在哪个接口上被校验。这条边界在工程上对应的制品是"规格"（spec），对应的方法论是 SDD（Spec-Driven Development，规格驱动开发）。</p>
+
+    <p>SDD 在 2025 下半年集中受到关注。GitHub 在 9 月发布 Spec Kit，AWS 在 7 月公开 Kiro，Tessl 在同一窗口里推广 spec-as-source 路线。三家公司不约而同地把"先写规格、再生成代码"作为卖点，加上 AGENTS.md 这条跨厂商的上下文文件标准在年中成型，SDD 成为这一段时间里被讨论最多的工程词。</p>
+
+    <p>本章要回答的是：契约边界为什么在 AI 编程时代成为独立的方法论议题，它和 DDD 战术建模、和 BDD 的 Given-When-Then 有什么源流关系，规格作为"活制品"和瀑布的"前置设计"差别在哪里，以及为什么这条边界本身不构成完整的确定性裁决。裁决要留到第 5 章的测试套件去完成。</p>
+
+    <h2>SDD 的诞生可以精确锚定</h2>
+
+    <p>SDD 作为一场工程运动，起点可以精确到一条 X 帖文。2025 年 2 月 3 日，Andrej Karpathy 在 X 上给一种新的编程方式命名（<a href="https://x.com/karpathy/status/1886192184808149383">S-01</a>）：</p>
+
+    <blockquote>
+      <p>There's a new kind of coding I call "vibe coding" — fully give in to the vibes, embrace exponentials, and forget that the code even exists.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">有一种新的编程方式，我称之为"vibe coding"：完全交给感觉，拥抱指数曲线，忘掉代码本身存在。</p>
+    </blockquote>
+
+    <p>vibe coding 在一周内被转发数万次，给一种本来散落在各个团队里的实践命名了：接受 LLM 的输出不做审查、把报错粘回去让模型自己修、不去想代码本身在做什么。命名之后，它获得了集体身份，也因此成为了被反对的对象。第 1 章已经讨论过 Karpathy 在半年后部分收回乐观表述的细节。他称 AI 生成代码"bloaty and brittle"（臃肿而脆弱），这次收回不是单个开发者的反思，而是行业普遍经验的反映。</p>
+
+    <p>SDD 的所有主要工具都把 vibe coding 当作自己的对立参照。GitHub Spec Kit 的发布博客开篇直接定义对手（<a href="https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/">S-02</a>）：</p>
+
+    <blockquote>
+      <p>Describe your goal, get a block of code back, and often… it looks right, but doesn't quite work.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">描述你的目标，得到一坨代码，常常……看起来对，但跑起来不对。</p>
+    </blockquote>
+
+    <p>AWS Kiro 的官方博客承认"Kiro is great at 'vibe coding' but goes way beyond that"（<a href="https://kiro.dev/blog/introducing-kiro/">S-03</a>）。vibe coding 是入口体验，specs + hooks 才是生产竞争优势。这两家厂商的措辞不是巧合，而是 SDD 作为一场运动的特征：<strong>SDD 不是一个独立的方法论主张，它是对一种已经成型的社会实践（vibe coding）的工程化纠偏</strong>。没有 vibe coding 这个被命名的失败对象，SDD 的"规格前置"主张就缺少对照基准，也缺少目标读者群。</p>
+
+    <p>这条起源线索决定了 SDD 的内部结构。它的工程动作不是"发明一种新的写规格方法"，而是"把已有方法在 AI 时代的工程化条件里重新组装一遍"。被组装的来源主要是 BDD 和 DDD 战术建模，组装的载体是 IDE 与 CLI 工具，组装的承诺是规格从一次性脚手架升级为可演化的活制品。</p>
+
+    <h2>方法论谱系：BDD 的工程化复刻</h2>
+
+    <p>把 SDD 当作"2025 年才冒出来的新东西"是 SDD 阵营自己很少纠正、但极其普遍的误读。Gojko Adzic（《BDD in Action》和《Specification by Example》的作者）在 2025 下半年的一篇 LinkedIn 文章里把 SDD 接回了 BDD 的传统（<a href="https://www.linkedin.com/pulse/spec-driven-development-revenge-waterfall-bdd-taken-gojko-adzic-imquf">S-11</a>）。他的观点是：SDD 在两种解读之间，要么是瀑布的复仇，要么是 BDD 被带到了新高度，他本人偏后者。</p>
+
+    <p>这个脉络是判断 SDD "是不是新东西"的关键。证据是工程同源的。AWS Kiro 选的 EARS 语法（Easy Approach to Requirements Syntax，需求语法简易方法）把"边缘情况"用规范句式写进验收标准；GitHub Spec Kit 在博客里反复强调"acceptance criteria"（验收标准）；BDD 多年积累的 Given-When-Then（给定-当-那么）句式直接对应 Kiro 自动生成的"用户故事 + 验收"模板。这三套语法在不同工具里复现同一件事，即把模糊的需求约束成可枚举的行为分支，没有这条工程同源，SDD 就缺少方法论底座。</p>
+
+    <p>Thoughtworks 在 2025 年 12 月的一篇文章里把这条同源性写得最直接（<a href="https://thoughtworks.medium.com/spec-driven-development-d85995a81387">S-07</a>）。他们给 SDD 的规格清单下了具体的定义：规格必须显式定义输入输出映射、前置与后置条件、不变量与约束、接口类型、集成契约、状态机。这份清单几乎就是 DDD 战术建模要素（实体、值对象、聚合、领域事件、应用服务）的重新表述。Böckeler 在 martinfowler.com 的 SDD 综述里给规格下的工作定义，把这个同源关系推到了概念层（<a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">S-06</a>）：</p>
+
+    <blockquote>
+      <p>A spec is a structured, behavior-oriented artifact — or a set of related artifacts — written in natural language that expresses software functionality and serves as guidance to AI coding agents.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">规格是一份结构化的、面向行为的制品（或一组相关制品），用自然语言写就，表达软件功能，并作为对 AI 编码智能体的引导。</p>
+    </blockquote>
+
+    <p>"面向行为"（behavior-oriented）这个词不是修辞，它直接对应 BDD 里的"行为驱动"。BDD 的整个方法论起点就是把规格从"描述系统结构"改写为"描述系统行为"。Böckeler 用同一个词不是巧合，而是承认 SDD 与 BDD 在制品层面是同一种东西。</p>
+
+    <p>这条谱系带来的不只是历史溯源，它直接给出一条 SDD 是否能成立的判据。BDD 在 2010 年代的主要失败模式是"把规格写成只给测试自动化用的，而不是给整个团队做对话的"，结果 spec 变成又一份没人读的文档。Adzic 在自己的 LinkedIn 文章里专门点了这个教训。SDD 如果重蹈这个覆辙，规格就会变成 AI 生成完毕后就被丢掉的脚手架，既不发挥对话价值，也不发挥长期参照价值。Marmelab 在 Kiro 生成的所谓"用户故事"里已经观察到了这个现象（<a href="https://marmelab.com/blog/2025/11/12/spec-driven-development-waterfall-strikes-back.html">S-08</a>），本章暂不展开，第 7 章详述。</p>
+
+    <p>回顾这条谱系，再看 SDD 在 AI 编程时代的角色就能避免两类常见的误读。第一类是把 SDD 当作新发明，因此对它的工程承诺过度乐观，以为有了 AI 生成规格，BDD 和需求工程几十年的老问题就自动解决了。实际情形相反：AI 帮团队更快地产出规格草稿，但规格是否反映了真实业务约束、是否做到了无歧义、是否被团队整体接受，这些核验责任反而被放大了，因为以前一份规格写一周、可以慢慢推敲，现在一份规格生成五分钟、容易给人"已经想清楚"的错觉。第二类是把 SDD 当作 vibe coding 的对立面，因此对它的工程承诺过度悲观，以为规格前置就是瀑布复活。实际情形是 spec-anchored 和 spec-as-source 这两个高层级（下一节展开）恰恰把规格做成持续演化的制品，工程形态和瀑布的 Big Design Up Front 不同。这两类误读的共同根源是没看到 BDD 这条谱系，看到这条谱系之后，SDD 的成立条件和失效边界都能更精确地讨论。</p>
+
+    <h2>工业级定义：四阶段、三段与 hooks</h2>
+
+    <p>SDD 没有统一定义，但主流工具的工作流高度一致，都把开发拆成"需求 → 设计 → 任务 → 实现"几段，每段设人工检查点。差异在于把哪一段展开得更细、把规格的生命周期定义到多长。本节引用 GitHub Spec Kit 与 AWS Kiro 的真实配置片段，看契约边界在工具层面具体长什么样。</p>
+
+    <figure class="chapter-figure">
+      <img src="../images/F-03-sdd-contract.png" alt="SDD 规格层可执行化流程">
+      <figcaption>图 F-03　SDD 契约边界：规格从文档升级为可校验契约，上下文层（AGENTS.md / CLAUDE.md）与任务层（spec.md / tasks.md）分工</figcaption>
+    </figure>
+
+    <p>GitHub Spec Kit 把工作流拆成四个阶段（<a href="https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/">S-02</a>）：Specify（写"要做什么 / 为什么"，AI 扩成详细规格）、Plan（开发者提供技术栈与约束，AI 产出技术方案）、Tasks（AI 把 spec + plan 拆成可独立测试的小块）、Implement（按任务列表逐项实现）。每个阶段对应一条 slash command，整个工具通过 CLI 安装：</p>
+
+    <pre><code>uv tool install specify-cli</code></pre>
+
+    <p>安装后在支持 slash command 的 agent（Copilot CLI、Claude Code、Gemini CLI、Codex 等）里可以直接调用以下命令序列：</p>
+
+    <pre><code>/speckit.constitution   # 写项目宪法（技术栈、合规约束、设计原则）
+/speckit.specify        # 把一句话需求扩成详细规格
+/speckit.plan           # 基于规格产出技术方案
+/speckit.tasks          # 把方案拆成可独立测试的任务列表
+/speckit.implement      # 按任务逐项实现
+/speckit.converge       # 对账：规格与代码的偏差检查</code></pre>
+
+    <p><code>/speckit.converge</code> 是这条命令序列里需要专门记下的一条。Spec Kit 明确承认规格会漂移，因此专门设计了一条对账命令，用来检查"代码当前的形态"和"规格 + 计划 + 任务列表"之间是否仍然一致。这是 Spec Kit 把规格当作活制品的工程落地，不是承诺规格永远正确，而是承认规格会过时并显式提供一个对账入口。</p>
+
+    <p>Spec Kit 的发布博客用一句话总结这套工作流的工程承诺：</p>
+
+    <blockquote>
+      <p>Spec-Driven Development changes this: specifications become executable, directly generating working implementations rather than just guiding them.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">规格驱动开发改变了这一点：规格变成可执行的，直接产生工作的实现，而不是只在旁边做指导。</p>
+    </blockquote>
+
+    <p>AWS Kiro 走的是另一条路。它把 SDD 直接做进 IDE（基于 Code OSS / VS Code 的 fork），用 EARS 语法和 hooks 把规格与代码强绑定。Kiro 把工作流拆成三段：Requirements（从一个 prompt 出发生成用户故事，每条故事带 EARS 语法的验收标准）、Design（分析代码库与已批准的需求，产出数据流图、TypeScript 接口、数据库 schema、API 端点）、Tasks（自动生成任务与子任务，按依赖排序，每条任务回链到需求编号）。Kiro 的官方博客对 EARS 给出了一句话解释（<a href="https://kiro.dev/blog/introducing-kiro/">S-03</a>）："This makes your prompt assumptions explicit, so you know Kiro is building what you want."（这让你的 prompt 假设变得显式，于是你知道 Kiro 在做你想要的。）</p>
+
+    <p>EARS 语法本身是 2009 年由 Alistair Mavin 等人在约克大学提出的，原本服务于航空与汽车领域的需求工程。它的核心是把需求按"触发条件 + 系统响应"的句式写下来，避免自然语言需求的常见歧义。一条典型的 EARS 验收标准写作：</p>
+
+    <pre><code>WHEN the user submits an empty form,
+THE SYSTEM SHALL display a validation error,
+AND SHALL disable the submit button until a valid input is provided.</code></pre>
+
+    <p>句式分四种典型模板（WHEN / WHILE / IF / WHERE），分别对应事件驱动、持续状态、条件分支、约束条件。Kiro 选 EARS 不是技术创新，是把一个成熟的、原本服务于人类工程师的句式标准，迁移到了"agent 主要消费"的语境里。这是 SDD 工业化复刻 BDD 和需求工程的另一个具体证据。</p>
+
+    <p>Kiro 比 Spec Kit 走得更远的不是规格语法，而是 hooks。Hooks 是事件驱动的自动化规则，例如保存 React 组件时自动更新对应测试、修改 API 时刷新 README、提交前扫描泄漏凭证。Kiro 官方博客用一句话给出 hooks 的工程定位：</p>
+
+    <blockquote>
+      <p>Set up a hook once, and Kiro handles the rest... Once this hook is committed to Git, it enforces the coding standard across my entire team.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">设置一次 hook，Kiro 处理剩下的事……一旦这条 hook 提交进 Git，它就在我整个团队里强制执行这条编码标准。</p>
+    </blockquote>
+
+    <p>这条判断把 hooks 从"工具便利"拓展到"团队治理"。Hooks 把工程纪律编码进可执行的事件驱动规则，资深工程师离开时把判断规则留在仓库里，团队其余人受同一份约束。这是 Kiro 对 SDD 的具体贡献：它把契约边界从"规格 vs 代码"两层结构，扩展到"规格 + hooks + 代码"三层结构，让一部分契约（尤其是和提交时机相关的契约）可以直接由工具强制执行，而不必依赖人 review。</p>
+
+    <p>综合 Spec Kit 与 Kiro 两者，工业级 SDD 的工程形态如下：规格是一份结构化的、用自然语言写就的、面向行为的制品；规格有显式生命周期（specify → plan → tasks → implement，或 requirements → design → tasks），中间设人工检查点；规格承认会漂移，并提供对账机制（Spec Kit 的 converge）或团队级强制机制（Kiro 的 hooks）作为降级方案。Thoughtworks 的规格清单（输入输出映射、前置后置条件、不变量、接口类型、集成契约、状态机）是规格内容的最低要求，工具层面如何实现这一清单各有不同。</p>
+
+    <h2>Böckeler 的三层分类</h2>
+
+    <p>工具厂商的描述容易把"SDD"当成一个不可分的整体。Böckeler 在 martinfowler.com 的综述文章（<a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">S-06</a>）是目前讨论 SDD 时唯一够精细的分类工具。她把 SDD 拆成三个递进实现层级，把不同工具放到不同位置上。</p>
+
+    <p><strong>Spec-first</strong>（规格优先）：开发者先写一份 spec，再让 AI 按它实现。任务完成后规格被丢弃，它只是一次性脚手架，下一次开发另一个功能时重新写一份。这个层级是 SDD 的最低入口条件，所有自称做 SDD 的工具至少都做到这一步。</p>
+
+    <p><strong>Spec-anchored</strong>（规格锚定）：规格在任务完成后保留，作为后续演化和维护的参照。当代码与规格出现分歧时，团队决定是更新规格还是修正代码，规格和代码双向对应，而不是规格用完就丢。Spec Kit 的 <code>/speckit.converge</code> 命令把这条对账纪律做进了工具，使 Spec Kit 明显落在 spec-anchored 这一层。</p>
+
+    <p><strong>Spec-as-source</strong>（规格即源）：规格成为主要源文件，人只改 spec，代码完全由智能体生成与维护，人不再触碰代码。这是最激进的层级，Tessl 明确宣称"specs — not code — are the primary artifact"（规格才是主要制品，不是代码）。这个层级要求工具能从规格直接生成全套代码、能在规格变化时自动重生成代码、能在不读代码的前提下判断规格的演化是否一致。</p>
+
+    <p>这三层分类的工程价值在于它把"SDD 是不是未来"这种笼统讨论拆成了三个独立问题。<strong>spec-first 已经是几乎所有 AI 编程团队的常规做法</strong>，争议不大；<strong>spec-anchored 的可行性取决于规格维护成本</strong>，目前缺长期真实代码库的使用报告；<strong>spec-as-source 是否成立是开放问题</strong>，Böckeler 自己保留："until I hear usage reports from people using them for a period of time on a 'real' codebase, I still have a lot of open questions."（除非我听到有人在一个真实代码库上长期使用它的报告，我还有很多开放问题。）</p>
+
+    <p>这条分类也是判断 SDD 与瀑布关系的工具。瀑布的规格是 Big Design Up Front，阶段性产出，写完就交付给下游，规格本身不在实现期演化。Spec-first 在这一点上和瀑布同形：规格写完，工作流往下走，规格本身退场。Spec-anchored 和 spec-as-source 才把规格变成持续维护的活制品，这是 SDD 与瀑布的工程差异。<strong>SDD 是否退化为瀑布，取决于团队把规格当成学习工具还是确定性承诺</strong>。Yuval Yeret 在 2025 年末的一篇文章里给出了这个判断（<a href="https://yuvalyeret.com/blog/spec-driven-development-isnt-waterfall-unless-youre-using-it-that-way/">S-09</a>）：</p>
+
+    <blockquote>
+      <p>Spec-driven development becomes waterfall when it helps us avoid learning. That is the whole difference.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">当规格驱动开发被用来帮我们逃避学习时，它就成了瀑布。差别就在这里。</p>
+    </blockquote>
+
+    <p>本章只引这一句，Yeret 的完整论证和 Marmelab 的批判一起留到第 7 章。</p>
+
+    <h2>规格层与上下文层</h2>
+
+    <p>上面四节讨论的都是规格，即针对某次功能开发的临时制品。SDD 讨论里常被混进来但属于另一层的是"项目级上下文"，即跨任务稳定下来的、描述整个项目而非单个功能的知识。Böckeler 把这两层分开命名：spec 是针对任务的临时制品，memory bank 是跨任务的项目上下文。两者构成 AI 编码的两类上下文层，规格层不取代上下文层，上下文层也不取代规格层。</p>
+
+    <p>上下文层在工程上的主要载体是 AGENTS.md 和 CLAUDE.md。<strong>AGENTS.md</strong>（<a href="https://agents.md/">S-04</a>）是 2025 年由 OpenAI Codex、Amp、Google Jules、Cursor、Factory 等多家厂商协作形成的开放标准，现由 Linux Foundation 旗下的 Agentic AI Foundation 托管。它的定位是"README for agents"，即专门给 AI 编码智能体看的项目说明文件。它不替代 README（README 仍面向人），而是承载 agent 需要但 README 不该塞进去的内容：精确的构建命令、测试命令、代码风格、安全注意事项。官方文档给的一句话定位：</p>
+
+    <blockquote>
+      <p>Think of AGENTS.md as a README for agents: a dedicated, predictable place to provide the context and instructions to help AI coding agents work on your project.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">把 AGENTS.md 想成给 agent 看的 README：一个专门的、可预测的位置，用来提供帮助 AI 编码智能体在你的项目上工作的上下文与指令。</p>
+    </blockquote>
+
+    <p>AGENTS.md 引入的不是新的文件格式，而是"开放、与厂商无关的命名"。一份典型的 AGENTS.md 片段包含构建命令、测试命令、代码风格约束这几块：</p>
+
+    <pre><code># AGENTS.md
+
+## Build
+- Run `pnpm install` before any work.
+- Build the workspace with `pnpm build`.
+
+## Test
+- Run `pnpm test` after every change. Do not consider work done until tests pass.
+- Run integration tests with `pnpm test:integration` when modifying API routes.
+
+## Code style
+- Use TypeScript strict mode. No `any` types without an inline comment.
+- React components are function components, hooks prefixed with `use`.
+
+## Security
+- Never commit secrets. Pre-commit hooks will scan for leaked credentials.</code></pre>
+
+    <p>这段文件的关键特性是嵌套优先级。在 monorepo 里，子项目可以有自己的 AGENTS.md，agent 自动读取离编辑文件最近的那一份，最近的优先。OpenAI 主仓在 2026 年中已知有 88 个 AGENTS.md 文件，每个子项目自己维护一份，agent 进入子项目时只加载那一份，避免把整个 monorepo 的约束一次性灌入上下文。</p>
+
+    <p>AGENTS.md 的另一个工程特征是可被自动执行。官方 FAQ 里写："Will the agent run testing commands found in AGENTS.md automatically? Yes—if you list them."（agent 会自动运行 AGENTS.md 里列出的测试命令吗？只要你把它们列出来，会的。）这一条把上下文文件从静态文档变成可触发动作，是上下文层向契约层靠拢的一条线索。</p>
+
+    <p><strong>CLAUDE.md</strong>（<a href="https://code.claude.com/docs/en/memory">S-05</a>）是 Anthropic 在 Claude Code 里采用的同类机制，但走得更远。它把上下文文件分成四级作用域：Managed policy（OS 级路径，组织级规范）、User instructions（<code>~/.claude/CLAUDE.md</code>，个人跨项目偏好）、Project instructions（<code>./CLAUDE.md</code>，团队共享，进版本控制）、Local instructions（<code>./CLAUDE.local.md</code>，个人对当前项目的偏好，进 .gitignore）。加载顺序由宽到窄，更具体的位置后载入因而优先级更高。</p>
+
+    <p>CLAUDE.md 的文档明确给出"何时该写进 CLAUDE.md"的四条触发条件：当 Claude 第二次犯同一个错误时；当一次 code review 抓到 Claude 本应知道的事情时；当你发现自己又打了一遍上次打过的纠正时；当一个新成员会需要同样的上下文时。这四条触发条件把"哪些知识需要固化"做了可操作的界定。文档同时给出了一条容易被忽视的告诫："Claude treats them as context, not enforced configuration."（Claude 把它们当作上下文而非强制配置。）要阻断某个动作，应当用 PreToolUse hook，而不是写进 CLAUDE.md。这条告诫划清了上下文层和契约层的边界：上下文是"agent 应该知道"，契约是"agent 必须满足"，后者需要工具级强制，不靠 prompt。</p>
+
+    <p>Claude Code 在上下文层的独立贡献是 auto memory，即 agent 根据用户的纠正与偏好自己记下的笔记，按仓库隔离、跨 worktree 共享。这把上下文文件从纯人工产物变成人与 agent 共同维护的对象。AI 编码工具里 agent 主动写笔记而非只读人写的指令，这是上下文层的一个独立演化分支。它和 Kiro 的 hooks 一起构成了 SDD 之外的另一条路径：不要求规格前置，但通过持续记忆治理让 agent 在长期协作中累积正确性。</p>
+
+    <p>综合规格层与上下文层，AI 编码时代的"显式知识制品"已经有了清晰的两层结构：<strong>规格层处理任务级的需求制品（这次要做什么），上下文层处理项目级的稳定约束（这个项目整体上怎么工作）</strong>。契约边界主要落在规格层，因为可校验性集中在那里，但需要上下文层提供必要的背景，否则规格本身就会在没有项目级共识的前提下被反复重写。</p>
+
+    <h2>SDD 的适用边界</h2>
+
+    <p>前面四节描述的是 SDD 在合适场景里的工程形态。但 SDD 不是适用于所有项目的方法论。社区里已经积累了一批基于一线使用的反对声音，它们指向的不是"SDD 做得好不好"，而是"哪些场景根本不该上 SDD"。把这些边界条件单独列出，比笼统地说"SDD 有局限"更有参照价值。这一节按场景归纳四条边界，每条交代具体困难与来源；这四条都是关于"何时不适用"的判据，与第 7 章讨论的"用了之后会怎么失败"是两个角度。</p>
+
+    <p><strong>第一条边界：大型既有代码库（brownfield）。</strong>SDD 的成功样本高度集中在从零起步的新项目。Marmelab 在 2025 年 11 月那篇基于真实 Spec Kit 与 Kiro 使用的批判里给出了明确判断（<a href="https://marmelab.com/blog/2025/11/12/spec-driven-development-waterfall-strikes-back.html">S-08</a>）："SDD shines when starting a new project from scratch, but as the application grows, the specs miss the point more often and slow development. For large existing codebases, SDD is mostly unusable."（SDD 在从零起步的新项目里表现出色，但应用一旦长大，规格就越来越频繁地跑偏并拖慢开发；对大型既有代码库，SDD 基本不可用。）具体困难是：SDD 的 agent 和普通编码 agent 一样靠文本搜索和文件导航定位上下文，代码库越大，它越容易漏掉本应一并修改的已有函数，于是规格描述的改动与代码的真实结构对不上。在既有代码库已经承载大量隐含设计决策的场景里，把这些决策重新用自然语言规格表达一遍的成本，往往高于直接改代码。</p>
+
+    <p>这条边界还有一个常被忽略的前提：Marmelab 指出，SDD 要求使用者同时具备两种能力："You must be a business analyst to catch errors during the requirements phase, and a developer to catch errors during design."（你得是业务分析师，才能在需求阶段抓出错误；又得是开发者，才能在设计阶段抓出错误。）在 brownfield 场景里，这两种能力的要求都被既有系统的复杂度进一步抬高，因为审阅一份针对老系统的规格，需要同时掌握业务约束和老系统的实现细节。这种复合能力稀缺，使 SDD 在大型团队的既有系统维护里实际门槛远高于宣传。</p>
+
+    <p><strong>第二条边界：意图尚未定型的探索性项目。</strong>SDD 隐含一个前提，即"要做什么"已经基本清楚，规格只是把它写下来。但大量真实开发恰恰相反，是因为还不知道要做什么才需要边做边探索。Reddit 的 r/ExperiencedDevs 等讨论串把这条反驳概括为"规格悖论"（<a href="https://www.reddit.com/r/ExperiencedDevs/">S-12</a>，受 robots.txt 限制，引文取自搜索片段）：一条获得大量赞同的评论指出，"SDD forces you to write a complete, unambiguous spec — and most teams have never done that"（SDD 强制你写出完整无歧义的规格，而大多数团队从来没做过这件事）。对探索性项目而言，第一版规格本身只是一个假设，把它固定为不可更改的定稿，等于在还没了解真实约束之前就封闭了探索空间。Yuval Yeret 的判断给这条边界划了一条线（<a href="https://yuvalyeret.com/blog/spec-driven-development-isnt-waterfall-unless-youre-using-it-that-way/">S-09</a>）："The problem is not thinking up front, but pretending thinking up front removes uncertainty."（问题不在于前置思考，而在于假装前置思考消除了不确定性。）按 Yeret 的区分，探索性项目仍然可以用 SDD，前提是把规格当作随学习不断改写的草稿，而不是不可变更的承诺；一旦团队把规格当成确定性承诺来用，它在探索性项目里就会退化为瀑布。</p>
+
+    <p><strong>第三条边界：改动足够小、agent 自带的计划能力已经够用的场景。</strong>SDD 把开发拆成"需求 → 设计 → 任务 → 实现"几段并各设检查点，这套流程对小改动是过度的。Marmelab 的判断很直接："Most coding agents already have a plan mode and a task list. In most cases, SDD adds little benefit."（大多数编码 agent 已经自带计划模式和任务列表。多数情况下 SDD 增益甚微。）当任务本身只需要改几个文件、agent 的内置计划模式已经能把它拆解清楚时，强行套上完整的三段式规格流程会产出大量冗长 Markdown，反而增加审阅负担。这条边界给出的判据是：SDD 的流程开销只有在需求复杂度高到 agent 的内置计划能力不足以覆盖时才划算，对简单需求，规格流程是净负担。</p>
+
+    <p><strong>第四条边界：规格长期维护成本尚未被验证。</strong>spec-first 因为规格用完即弃，不承担维护负担；但 SDD 的工程价值主要兑现在 spec-anchored 和 spec-as-source 这两个更高层级，而这两层都要求规格作为活制品长期与代码同步演化。Böckeler 在综述里明确保留了这一开放问题（<a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">S-06</a>）："until I hear usage reports from people using them for a period of time on a 'real' codebase, I still have a lot of open questions."（除非我听到有人在一个真实代码库上长期使用它的报告，我还有很多开放问题。）这条担忧有历史先例：Reddit 讨论里有人引用 Birgitta Mück 的观察，指出模型驱动开发（Model-Driven Development）当年没被广泛采用，不是因为缺少 LLM，而是因为模型与代码双向维护的代价太高（<a href="https://www.reddit.com/r/ClaudeCode/">S-12</a>，受 robots.txt 限制，引文取自搜索片段）。spec-as-source 面对的正是同一道难题：规格与代码长期保持一致的维护代价，目前缺乏长期真实代码库的使用报告来估算。在拿到这类报告之前，把项目的主源文件从代码切换到规格，是一个尚未被验证的工程赌注。</p>
+
+    <h2>规格本身不验证代码</h2>
+
+    <p>SDD 把规格从一次性脚手架升级为可演化、可校验、可由智能体直接消费的活制品；契约边界通过四阶段工作流、EARS 语法、对账命令、hooks、AGENTS.md 等机制在工程上落地；规格层和上下文层构成 AI 编码的两类上下文制品。在这套组织框架里，这一层对应"契约层"，负责定义概率系统的输出在哪个接口上被校验。</p>
+
+    <p>契约边界对应"裁决"的接口，但 <strong>SDD 本身没有完成裁决</strong>。规格是描述性的：它写"WHEN 用户提交空表单，系统应显示校验错误"。规格不是执行性的：它不会自动运行、不会自动判断代码是否真的满足了这条验收、不会在代码偏离时自动拦截提交。规格是契约的描述，不是契约的执行。这与 DDD 的 schema 校验（可直接执行）和 TDD 的测试套件（可直接执行裁决）相比，SDD 这道检查点的执行力是三者中最弱的。</p>
+
+    <p>Thoughtworks 在 2025 年 12 月的文章里承认了这一点（<a href="https://thoughtworks.medium.com/spec-driven-development-d85995a81387">S-07</a>）："Spec drift and hallucination are inherently difficult to avoid."（规格漂移与幻觉本质上难以避免。）这意味着规格本身需要被持续校验，而校验能力的承载点是测试套件。Spec Kit 的 <code>/speckit.converge</code> 对账命令解决了"规格和代码的形态是否一致"这个问题，但解决不了"代码的行为是否真的满足规格"这个问题。后者需要可执行的测试。</p>
+
+    <p>契约边界和验证边界的分界在这里显现。SDD 把规格做成可校验形态，但规格的可校验性是潜在的，需要测试套件来兑现。一条 EARS 验收"WHEN 用户提交空表单，系统应显示校验错误"，只有在被翻译成一条可运行的测试之后，才完成裁决。在规格和测试之间，需要一条人工或自动的翻译，这是 BDD 工程实践里早就处理过的问题（Given-When-Then 句式既能被人读，又能被 Cucumber 这类工具直接跑），SDD 继承了这条工程实践，但没有替代它。</p>
+
+    <div class="chapter-nav">
+      <a href="../chapters/03-ddd-semantic.html"><span class="nav-label">上一章</span>DDD — 语义边界</a>
+      <a href="../chapters/05-tdd-verification.html"><span class="nav-label">下一章</span>TDD — 验证边界</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>DDD — 语义边界 · 确定性边界</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">极限工坊·方法卷</div>
+    <div class="sidebar-subtitle">M1 · 确定性边界</div>
+
+    <div class="sidebar-group">目录</div>
+    <ul>
+      <li><a href="../index.html">封面与阅读路径</a></li>
+      <li><a href="../chapters/00-preface.html">前言</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part I · 命题</div>
+    <ul>
+      <li><a href="../chapters/01-probabilistic-coding.html">01 概率编程的当代处境</a></li>
+      <li><a href="../chapters/02-deterministic-boundary.html">02 确定性边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part II · 三种边界</div>
+    <ul>
+      <li><a href="../chapters/03-ddd-semantic.html">03 DDD — 语义边界</a></li>
+      <li><a href="../chapters/04-sdd-contract.html">04 SDD — 契约边界</a></li>
+      <li><a href="../chapters/05-tdd-verification.html">05 TDD — 验证边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part III · 协同</div>
+    <ul>
+      <li><a href="../chapters/06-synthesis.html">06 三种边界的协同</a></li>
+      <li><a href="../chapters/07-failure-modes.html">07 各自的失败模式</a></li>
+      <li><a href="../chapters/08-applicability.html">08 方法的适用范围与局限</a></li>
+      <li><a href="../chapters/09-open-questions.html">09 开放争论</a></li>
+      <li><a href="../chapters/10-epilogue.html">10 结语</a></li>
+    </ul>
+
+    <div class="sidebar-group">附录</div>
+    <ul>
+      <li><a href="../appendix/A-tool-landscape.html">A 工具图谱</a></li>
+      <li><a href="../appendix/B-glossary.html">B 术语对照</a></li>
+      <li><a href="../appendix/C-further-reading.html">C 进一步阅读</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <h1>03 DDD — 语义边界</h1>
+
+    <p>第 2 章把 Khalili 的那句"概率系统提议，确定性系统裁决"拆成了三种位置的边界。本章展开第一种：语义边界。</p>
+
+    <p>语义边界要解决的问题是：当一个概率系统进入软件架构，它被允许理解什么。这个问题在人写代码的时代不存在：人不会"理解错"自己写的代码，理解本身就是写代码的过程。但当 LLM 成为代码的生产者，"理解"变成了一个独立的环节，需要被治理。领域驱动设计（Domain-Driven Design，DDD）恰好提供了一套现成的治理词汇：统一语言管意义、限界上下文管边界、防腐层管翻译。这三件工具在人写代码的时代服务于团队协作，在 AI 编程时代各自承担了新的职能。</p>
+
+    <p>本章不是 DDD 综述。它的论述切角是：从 2024 年 Evans 的首次系统表态，到 2025 至 2026 年 Fowler、Sigl、Golovko、Khalili 的逐层推进，DDD 的核心构件如何在"治理概率系统"这个新命题下被重新解释。同一批引文在不同切角下会呈现不同的重点。这里的重点始终是"语义边界如何被工程化"。</p>
+
+    <h2>从团队语言到治理框架：一次上移</h2>
+
+    <p>DDD 在 2003 年 Evans 出版《Domain-Driven Design》时，定位是"团队内部的沟通方法论"。它的目标读者是中小型开发团队，解决的是领域专家与工程师之间因词汇不一致而造成的翻译成本。Evans 给出的核心药方是统一语言（Ubiquitous Language）：开发者和领域专家共用一套扎根于领域模型的精确词汇，歧义在对话当场被消除。这套方法论在随后的二十年里成为了企业软件开发的基础训练，但它始终是"人与人之间"的工具。</p>
+
+    <p>2024 年 3 月，Evans 在 Explore DDD 2024 大会上做了一个被 InfoQ 转述的演讲，这是他对 LLM 的首次系统表态。这次表态的核心观点把 DDD 的定位上移了一档：</p>
+
+    <blockquote>
+      <p>Large Language Models tackle complexity in a domain but in a different way than we do in DDD.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">大语言模型处理领域复杂度，但方式和我们在 DDD 里的不同。</p>
+    </blockquote>
+
+    <p>这句话的关键不在"LLM 也能处理复杂度"，而在"两种认识论从相反方向应对同一问题"。DDD 用语义方式压缩复杂度：通过命名、通过模型、通过边界把无结构的领域知识整理成可推理的形态。LLM 用统计方式探索复杂度：通过在海量语料上做模式匹配，给出看似合理但缺乏语义根基的输出。两种认识论各自有效，但当它们在同一套软件架构里共存时，谁是语义的权威就成了一个绕不开的问题。</p>
+
+    <p>Evans 给出了这条线的极端版本："a trained language model is a bounded context"（一个训练好的语言模型就是一个限界上下文）。他主张为不同领域微调专用模型，而不是用一个通用大模型加人为 prompt。这个主张的工程含义是：模型的训练数据本身就是一种"统一语言"，模型在某个领域语料上训练时，它内化的就是那个领域的词汇和规则。这把限界上下文从一种设计文档变成了一种模型部署策略。</p>
+
+    <p>从 2024 到 2026 年，Fowler、Sigl、Golovko、Khalili 的工作可以读作是在 Evans 这一主张上各自补一个切面。Fowler 把抽象发现和抽象套用分开，划出 LLM 不能越界的界线；Sigl 从注意力机制给出"为什么必须切分上下文"的硬约束；Golovko 把战略模式落到可执行的工程实践；Khalili 把整件事重新框架为"治理概率系统"。这些工作共同把 DDD 从"团队语言方法论"上移为"人与概率系统之间的语义治理框架"。本章后续五节按照这条上移的层次展开。</p>
+
+    <h2>统一语言：从沟通工具到机器可读的语义契约</h2>
+
+    <p>统一语言的经典定义是 Fowler 在 bliki 词条里整理的版本：</p>
+
+    <blockquote>
+      <p>By using the model-based language pervasively and not being satisfied until it flows, we approach a model that is complete and comprehensible, made up of simple elements that combine to express complex ideas.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">通过持续地、不留死角地使用基于模型的语言，直到它流畅运转，我们逐步逼近一个完整且可理解的模型，由简单的元素组成，这些元素组合起来能表达复杂的思想。</p>
+    </blockquote>
+
+    <p>在这段经典定义里，统一语言要解决的是"开发者与领域专家之间的翻译成本"。语言必须扎根于领域模型，必须严谨，因为软件无法容纳歧义。这套工具的受益者是团队里的人：领域专家可以质疑开发者的术语，开发者可以指出歧义，对话本身就是验证机制。</p>
+
+    <p>LLM 进入架构之后，统一语言的服务对象从"团队里的人"扩展为"人 + 概率系统"。Fowler 在 2025 年 8 月与 Unmesh Joshi 的对谈里给出了这条扩展的关键观点：</p>
+
+    <blockquote>
+      <p>Failing to create a shared domain vocabulary has even greater costs when working with LLMs. Without it, the model has no concrete reference points and must guess at meaning.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">缺少共享领域词汇，在用 LLM 时代价更大：模型没有具体参照点，只能猜测含义。</p>
+    </blockquote>
+
+    <p>"猜测含义"是统一语言在 AI 语境下最核心的失败模式。人遇到歧义时会停下来问，LLM 遇到歧义时会基于训练分布默默选一个最"常见"的解释继续生成。这两种行为在表象上都是"输出了某个东西"，但语义后果完全不同。Fowler 把这种现象命名为 Upfront Specification Impossibility（前置规格不可能性）：第一版规格至多是一个假设，把抽象发现外包给 prompt 等于复活了瀑布式的前期设计假设。这一点和第 1 章引用的"编码即构建词汇"是同一件事的两面：编码这个动作本身在构建领域词汇，跳过编码直接生成，等于跳过了词汇构建这一步。</p>
+
+    <p>Khalili 在 2025 年 10 月的文章里把统一语言的这种新职能命名为"机器可读的语义契约"。他举了一个具体例子说明为什么这件事重要。"Listing"这个英文词在房产领域的不同子域里有完全不同的含义：在房产估值上下文里，它是一个法律对象，承载产权、披露义务、交易历史；在搜索上下文里，它只是数据库里的一行记录，附带几个用于排序的数值字段。如果团队没有为这两个上下文分别精确定义"Listing"，让 LLM 跨上下文生成代码，模型会基于训练语料里"listing"的常见用法（电商商品上架、招聘职位发布等）默默选一个解释，并在两个上下文之间漂移。漂移不会立刻暴露：它在 happy path 上正常运行，在边界条件下才失效。等到边界条件失效时，漂移已经渗入了多个上下文。</p>
+
+    <p>这个例子把"统一语言"从一种对话工具升级为一种系统输入。在人写代码的时代，统一语言写在文档里，由开发者阅读、内化、转化为代码，转化过程里人能识别歧义并回头问。在 AI 写代码的时代，统一语言必须被结构化为模型能直接消费的形态：术语表、上下文内的实体定义、跨上下文的契约 schema。Khalili 把这种形态叫"机器可读"，背后的意思是：它不再是人读人用的文档，而是人读、机器也读、且机器的解读被强制约束在定义范围内的契约。</p>
+
+    <p>这条升级对工程纪律提出了新要求。统一语言不能再停留在 Confluence 页面，它必须以可执行、可校验的形式存在于代码仓库里。第 4 章会展开规格驱动开发如何承接这一点：规格文件本身就是统一语言的载体，schema 校验就是"机器必须按定义解读"的强制机制。本章先记住结论：统一语言在 AI 语境下从"降低翻译成本"变成了"防止语义漂移"，它的载体从文档变成了可执行的契约。</p>
+
+    <h2>限界上下文：从模型边界到认知边界</h2>
+
+    <p>限界上下文在经典 DDD 里是"模型边界"：同一个术语在不同上下文里可以有不同含义，每个上下文内部保持语义一致。这个概念是为了解决"一个企业一套大模型"的失败模式：把销售、库存、财务、客服全部画进一张 ER 图，结果是任何一个术语都需要照顾所有部门的用法，最终词汇膨胀、规则冲突、模型失去表达能力。限界上下文的处方是把企业切成若干个语义自洽的子域，每个子域有自己的模型，子域之间通过显式契约交互。</p>
+
+    <p>这个经典定义在 AI 语境下获得了一个全新的论证基础：Transformer 的注意力机制。Sigl 在 2026 年 2 月的文章里给出了这条论证：</p>
+
+    <blockquote>
+      <p>Even long-context models struggle to reliably use relevant information when the prompt grows.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">即便是长上下文模型，当 prompt 变长时也难以可靠地使用相关信息。</p>
+    </blockquote>
+
+    <p>这条论证的工程含义是反直觉的。直觉上，上下文窗口越大，模型越聪明：把更多资料塞进 prompt，模型应该能做得更好。但注意力机制的工作方式不是这样。注意力容量是有限的，prompt 里塞入更多 token 不是让模型更聪明，而是稀释焦点：无关上下文制造歧义，歧义破坏正确性。Sigl 给出的处方是把直觉反过来：出路不是把上下文窗口做得更大，而是设计系统让每个任务一开始就只需要更少的上下文。</p>
+
+    <p>限界上下文恰好提供了这种切分。把应用切成垂直子域，边界内保持语言一致，模型相互独立不跨上下文泄漏，跨上下文契约显式且最小，这四条原则对人降低认知负荷，对 AI 降低所需上下文，是同一件事。Sigl 给了一个具体的例子：Pricing 和 Warehouse 两个上下文只共享一个 <code>AvailabilitySignal</code> 契约，定价逻辑不直接 import 库存的内部实现，避免单体耦合。在人写代码的时代，这种切分是为了让两个团队能独立演进；在 AI 写代码的时代，这种切分是为了让 Pricing 上下文里的 agent 拿到的 prompt 不包含 Warehouse 的内部细节，从而在注意力机制层面避免无关信息稀释焦点。</p>
+
+    <p>Evans 2024 年的那个主张可以读作是这条论证的极端推论。"A trained language model is a bounded context"：如果限界上下文的本质是"边界内的语言一致、跨边界契约显式"，那么一个在某个领域语料上微调过的模型，它内化的就是那个领域的统一语言，它本身就是那个限界上下文的执行载体。这种解读把"为不同子域微调专用模型"从一种激进的工程选择变成了一种符合 DDD 原则的自然选择：它把限界上下文从一种设计文档变成了一种部署单元。</p>
+
+    <p>这条极端版本目前在工程上还没有成为主流。微调专用模型的成本和运维复杂度，对绝大多数团队来说是不可承受的：一个企业可能有十几个子域，为每个子域维护一个微调模型，意味着十几个训练数据集、十几个版本管理、十几个推理服务。更常见的折中是：用一两个通用大模型，但通过严格的 prompt 边界和上下文隔离来模拟限界上下文的效果。这种折中在工程上更容易落地，但它把语义一致性的责任从模型本身（专用微调）转移到了工程纪律（prompt + 契约）上。Golovko 在下一节给出的工程化方案，就是这种折中路线的完整工程表达。</p>
+
+    <p>把这两节综合来看：统一语言管"边界内的语义"，限界上下文管"边界的切分"。前者定义了概率系统在每个子域里被允许使用的词汇，后者定义了这些子域之间的隔离强度。这两层一起，构成了"概率系统被允许理解什么"的语义治理结构。</p>
+
+    <h2>防腐层与上下文映射：从集成隔离到语义校验屏障</h2>
+
+    <p>统一语言和限界上下文定义了边界，但边界之间必须有东西管翻译：这就是防腐层（Anti-Corruption Layer，ACL）和上下文映射（Context Map）的工作。这两个概念在经典 DDD 里属于"集成模式"：防腐层隔离外部系统对领域模型的污染，上下文映射记录上下文之间的集成关系。两者通常是文档形态，由开发者阅读、内化、在编码时手工遵守。</p>
+
+    <p>Nikita Golovko（Siemens）在 2026 年 2 月 AI Coding Summit 上做了一个被广泛引用的演讲，把这两个概念从"文档形态"升级为"可执行工程"。演讲的核心诊断是多智能体代码库的一个常见失败模式："prompt spaghetti"。当一个 agent 同时承担多个职责，它的 prompt 会膨胀到数千 token，其中约 85% 是解析逻辑和集成指令，只有 15% 是领域逻辑。结果是输出无结构、行为不可预测、级联失败、调试困难。Golovko 的处方是把四个 DDD 模式工程化，下面逐个展开。</p>
+
+    <p>第一个模式：<strong>限界上下文对应单一职责的 agent</strong>。"One agent is one bounded context, one responsibility"：不要造一个同时管 code review、安全、质量、测试的巨型 agent，而是拆成各自只负责一件事、输出特定产物的独立上下文。这条改造的量化效果是把单 agent 的 prompt 从数千 token 压到数百 token。背后的原理直接对应第 1 章引用的 Sigl 注意力论证：prompt 越短，焦点越集中，无关上下文造成的歧义越少。</p>
+
+    <figure class="chapter-figure">
+      <img src="../images/F-02-ddd-semantic.png" alt="DDD 语义边界示意：两个限界上下文与防腐层">
+      <figcaption>图 F-02　DDD 语义边界：限界上下文作为认知边界，防腐层作为跨上下文的语义校验屏障，schema 即契约</figcaption>
+    </figure>
+
+    <p>第二个模式：<strong>契约用结构化 schema 表达，不再用自然语言</strong>。Golovko 给出的工程主张非常直接："Stop using natural language as our API. We should use structured schemas as our contracts."（别再把自然语言当 API 用，应当用结构化 schema 作为契约）。下面是一个符合这种模式的 Pydantic schema 片段，展示了两个 agent 之间如何用 schema 定义契约：</p>
+
+    <pre><code>from pydantic import BaseModel, Field
+from typing import Literal
+from datetime import datetime
+
+
+class AvailabilitySignal(BaseModel):
+    """Pricing 上下文与 Warehouse 上下文之间的最小契约。"""
+
+    sku_id: str = Field(..., description="库存单元唯一标识")
+    available_quantity: int = Field(..., ge=0, description="可售数量，非负整数")
+    warehouse_id: str = Field(..., description="发货仓库标识")
+    signal_type: Literal["in_stock", "low_stock", "out_of_stock"]
+    observed_at: datetime = Field(..., description="仓库侧的观测时间戳")
+
+
+class PricingDecision(BaseModel):
+    """Pricing 上下文输出的定价决策，供下游的促销引擎消费。"""
+
+    sku_id: str
+    unit_price: float = Field(..., gt=0, description="单价，必须为正")
+    currency: Literal["CNY", "USD", "EUR"]
+    decision_basis: str = Field(..., description="定价依据，引用统一语言中的规则名")
+    valid_from: datetime
+    valid_until: datetime</code></pre>
+
+    <p>这个 schema 做了几件事。它用字段类型约束（<code>ge=0</code>、<code>gt=0</code>、<code>Literal</code>）把"可售数量非负"、"单价为正"、"币种只能是三种之一"这些不变量硬编码进契约本身。它用 <code>description</code> 把每个字段的含义写成机器可读的注释，这些注释会被 LLM 读到，作为生成代码时的参照点。它把跨上下文的契约压缩到最小：Pricing 上下文不接触 Warehouse 内部的库存细节，只看到 <code>AvailabilitySignal</code> 这一个对外暴露的类型。schema 校验在运行期强制执行，任何不符合契约的输出都会在边界处被挡住并报错，而不是渗入下游上下文。</p>
+
+    <p>第三个模式：<strong>防腐层在术语含义不同的上下文之间显式翻译</strong>。Golovko 举了一个具体例子：同一个词 "function"，在代码生成上下文里指的是"函数签名 + 函数实现"，在测试上下文里指的是"被测函数的行为契约"，两者共享一个名字，却是完全不同的语义对象。如果让一个 agent 直接读另一个 agent 的输出，术语会被默默套用错。防腐层的工作是在边界处把这种术语翻译显式化：只提取必要信息，丢弃多余字段，遇到无法翻译的内容立刻报错而不是猜测。Golovko 给出的原则是"Translate explicitly, fail loudly and protect our domains"（显式翻译、大声失败、保护领域）。</p>
+
+    <p>第四个模式：<strong>上下文映射实现为可执行代码</strong>。"Context map is our integration architecture, not just a documentation"：上下文映射不是静态图，必须实现为可执行代码，指定上下游关系、连接模式、契约版本，并在初始化与运行期强制执行。这条改造的含义是把"集成关系"从设计文档提升为代码层的依赖配置：任何上下文之间的连接都必须显式声明、版本化、可追踪。</p>
+
+    <p>这四个模式的工程化落地需要配套机制。Golovko 列举了三类关键实践。第一是端口与适配器（六边形架构）：端口定义 agent 需要什么，适配器把外部格式翻译成领域模型，隔离外部变化。第二是 CI 检查点：在自动化部署前后校验契约一致性、做语义一致性检查，把类型错误和集成错误从"靠人工调试发现"前移到"由 CI 自动捕获"。第三是调用追踪与回放：每次 agent 调用都被追踪，每个边界有独立日志，出问题时可以回放定位是哪个边界的翻译出了错。</p>
+
+    <p>Golovko 给出了改造前后的量化对比。改造前：每个 agent 100+ 行 prompt（此处换算为 token 数约数千），85% 花在集成逻辑，类型与集成错误靠人工调试，调试周期以小时计。改造后：每个 agent 约 500 token，90% 用于领域逻辑，类型与集成错误由 CI 自动捕获。15% 到 90% 的领域逻辑占比变化，是这套工程化方案最具体的成绩单。</p>
+
+    <p>把四个模式综合来看，它们做的事情是一件：把语义治理从"文档里靠人遵守"升级为"代码里由机制强制"。在人写代码的时代，防腐层和上下文映射写在 wiki 上，开发者读到了就遵守，没读到就忽略。在 AI 写代码的时代，这种靠人自觉的机制失效：agent 不会主动去读 wiki，它只消费 prompt 和 schema。语义治理必须以 prompt 边界、schema 契约、CI 校验的形态存在于代码仓库里，才能对概率系统产生实际的约束力。这是 Golovko 整套方案的关键。</p>
+
+    <h2>概率系统提议，确定性系统裁决</h2>
+
+    <p>前面三节讲了统一语言、限界上下文、防腐层各自在 AI 语境下的新职能。这三件工具需要被一条总原则串起来，才能看出它们为什么必须同时存在。这条总原则就是 Khalili 在 2025 年 10 月写下的那句话，也是全书的框架：</p>
+
+    <blockquote>
+      <p>Probabilistic agents propose; deterministic models dispose.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">概率系统提议，确定性系统裁决。</p>
+    </blockquote>
+
+    <p>这句话在 DDD 语境下有具体的含义。这里的"确定性系统"，在 DDD 战术层就落到领域模型上：聚合、实体、不变量。这些构件是确定性的：聚合边界定义了事务一致性的范围，不变量定义了业务规则允许的状态空间，它们一旦定义就被代码强制执行，不会因为概率推理而漂移。"概率系统"指的是 LLM agent：它的工作是提议，是把"接下来该做什么"以代码、以配置、以调用的形态提出来。提议本身不产生业务效果，只有穿过确定性边界被接受之后才会。</p>
+
+    <p>这条原则的具体落点是聚合边界和不变量不能交给 AI 随意生成。Golovko 演讲里把"领域逻辑"和"集成逻辑"分开，背后就是这条原则：集成逻辑（解析、路由、格式转换）可以交给 agent，领域逻辑（聚合边界、不变量、状态机）必须由人定义并由确定性代码强制执行。一个聚合边界写错了，代价由整个系统承担：事务一致性被破坏、并发场景下出现脏数据、业务规则在边界条件下失效。这些后果不是"代码写错了改回来"那么简单，它们可能已经在生产环境造成了不可逆的业务影响。</p>
+
+    <p>Khalili 给这条原则起了一个名字："the probabilistic world stops and meaning is restored"（概率世界在此停下，意义得以恢复）。这句话精确概括了防腐层的新职能。在人写代码的时代，防腐层隔离的是外部系统对领域模型的污染：外部系统的数据格式不规整、字段命名不一致、调用方式不规范，防腐层把这些翻译成领域模型能接受的形态。在 AI 写代码的时代，防腐层隔离的是概率输出对领域语义的污染：LLM 生成的代码可能携带训练分布里的默认假设、可能在术语上发生漂移、可能在边界条件下给出看似合理但违反业务规则的输出。防腐层的工作是在这些输出进入核心业务逻辑之前，把它们校验、清洗、翻译成符合统一语言和不变量约束的形态。</p>
+
+    <p>这条原则把 DDD 在 AI 时代的角色说清楚了。它不是让 DDD 替代 LLM，也不是让 LLM 替代 DDD：它让两者各司其职。LLM 提供语义流畅性，能在大量代码、配置、文档之间快速生成看似合理的提议；领域模型提供事务完整性和业务规则一致性，是最终裁决方。两者缺一不可。只有 LLM 没有 DDD，系统会变成一个生成速度极快但语义漂移不受控的"prompt spaghetti"；只有 DDD 没有 LLM，系统会保持语义严谨但无法获得 AI 编程带来的产能提升。</p>
+
+    <p>这个"两者缺一不可"的结论，把 DDD 的价值在 AI 时代重新定位了。它不再是一种可选的"高级方法论"：团队可以选择用或不用，用了能改善沟通，不用也能写代码。它变成了一种结构性的必要条件：只要系统里同时存在概率性 LLM 和确定性业务规则，就必须有某种形态的 DDD 式语义治理把两者隔开。这种必要性不是在推销方法论，是工程架构上不可绕过的约束。</p>
+
+    <h2>DDD 的适用边界</h2>
+
+    <p>前面把 DDD 的三件工具讲成了一套在 AI 语境下越来越必要的语义治理框架。这套叙事有一个前提：领域足够复杂、系统足够长寿、团队里有人懂 DDD。这三个前提不总成立。社区里对 DDD 的批评积累了二十年，其中几条在 AI 编程语境下不仅没有消失，反而被放大。这一节如实列出这些批评，并标注每条的出处。</p>
+
+    <p>第一条批评针对适用范围：DDD 对简单领域、短生命周期、领域尚不稳定的项目是过度工程。一个以 CRUD 为主、业务规则稀薄的应用，如果套上聚合、领域事件、仓储这一整套战术构件，得到的不是更清晰的模型，而是更多的抽象层和更高的演化成本。Vaadin 的 Petter Holmström 在 2023 年的 DDD 系列文章里直接写道"Not all applications are suitable for domain-driven design"（并非所有应用都适合领域驱动设计）。这条批评在 AI 语境下有一个新的转折：LLM 生成战术构件的边际成本接近于零，过度工程的门槛因此进一步降低。过去一个小团队不会为一个简单应用手写十几个聚合根和值对象，因为人力成本会立刻劝退；现在 agent 可以在几分钟内生成它们，于是简单领域被套上重型 DDD 结构的可能性反而上升了。生成廉价并不意味着维护廉价，这些被生成出来的抽象层日后仍然要由人来理解、修改、调试。</p>
+
+    <p>第二条批评针对成本结构：DDD 的收益高度依赖团队里有经验丰富的实践者，缺这种人时引入 DDD 往往得不偿失。Ozan Özkan、Önder Babur、Mark van den Brand 三人在埃因霍温理工大学完成的系统性文献综述（arXiv:2310.01905，系统筛选 36 篇同行评审研究）把"经验门槛"列为反复出现的困难：缺乏 DDD 经验的开发者"may struggle with grasping the complexities of DDD and may not fully utilize the benefits of the approach"（可能难以掌握 DDD 的复杂性，无法充分利用这套方法的收益），把没有 DDD 基础的团队引入 DDD"can require additional time and effort"（需要额外的时间和精力）。这条困难在 AI 编程语境下出现了一个错位：当初级开发者越来越多地依赖模型生成代码，真正需要做出语义决策的人（划分子域、定义限界上下文、确立统一语言）恰恰可能是 DDD 训练最薄弱的一群。语义边界要发挥作用，前提是有人能正确地划出这些边界，而这套综述的证据表明，这个前提本身就是 DDD 落地最常见的障碍之一。</p>
+
+    <p>第三条批评针对限界上下文的切分本身：边界划在哪里没有客观标准，不同的人会划出不同的边界，由此产生持续的分歧。同一篇综述把这一点记为两类独立的困难。一类是边界粒度的主观性："The granularity of microservices can be subjective, leading to potential disagreements among development teams"（微服务的粒度可能是主观的，会在开发团队之间引发分歧）。另一类是模式解读的争议："Controversial debates and differing interpretations exist among practitioners regarding the application and combination of DDD patterns"（实践者之间对 DDD 模式的应用和组合存在争议性的辩论和不同的解读）。在人写代码的时代，边界划错了还有一道补救：开发者在编码过程中会撞到边界不合理的地方，凭直觉提出异议，边界在迭代中被修正。AI 写代码时这道补救变弱了。模型不会因为一个限界上下文切得不合理而停下来反对，它会接受给定的边界，在边界内尽职地生成代码。前面引用 Golovko 的方案把单一职责的 agent 对应到限界上下文，这个映射的前提是限界上下文本身切得对；如果切错了，agent 只会把错误的切分忠实地执行下去，而且执行得很快。边界划分这个最依赖人类判断、最容易出分歧的环节，没有因为 AI 的介入而变得更容易，反而因为出错的后果被快速放大而变得更要紧。</p>
+
+    <p>这三条批评不否定前面的框架，它们限定框架的适用范围。语义边界是一套有前提的方法：领域有足够的本质复杂度值得建模，系统有足够长的生命周期摊薄建模成本，团队里有人能把边界划对。三个前提都满足时，前面几节讲的职能上移成立；任何一个不满足，引入 DDD 的成本可能超过它带来的收益。把这套框架当成 AI 编程的通用处方，本身就是一种新形态的过度工程。</p>
+
+    <h2>语义边界不解决的问题</h2>
+
+    <p>本章前面四节给出的是一条经过简化的叙事线：DDD 的三件工具（统一语言、限界上下文、防腐层）在 AI 语境下各自升级了职能，由 Khalili 的"提议-裁决"原则串成一套完整的语义治理框架。如果停在这里，容易给人过于乐观的印象：好像只要把 DDD 做对了，AI 编程的所有问题就解决了。这个印象不对。</p>
+
+    <p>语义边界守住的只是"概率系统被允许理解什么"。它解决的是意义层面的漂移：术语一致性、上下文隔离、术语翻译、业务规则的不变量。但 AI 编程还有一类问题不在语义层面，而在契约层面：当 LLM 给出一个具体的输出（一段代码、一个函数签名、一个 API 调用），这个输出在哪个接口上被校验、按什么标准被校验、校验失败之后怎么回流？这个问题不是 DDD 能回答的。</p>
+
+    <p>举一个具体的场景。假设 Pricing 上下文里有一个 agent，它的职责是生成定价规则。它给出的输出可能是一段 Python 函数、一个 YAML 配置、一份 JSON 决策表，甚至是一段自然语言描述加上若干字段。这些输出的"意义"是对的吗（符合统一语言）？语义边界能回答。"格式"是对的吗（符合接口契约、能被下游消费）？这个问题超出了 DDD 的管辖范围。契约的格式、版本、校验标准、演化策略，需要另一套工具来管：这就是规格驱动开发（Spec-Driven Development，SDD）的命题。</p>
+
+    <p>这两层之间的关系是承接而非重叠。语义边界先把"意义"约束住，确保 LLM 在生成时使用的是正确的统一语言、在正确的限界上下文内、遵守了防腐层的翻译规则。契约边界再把"形式"约束住，确保 LLM 的输出在具体的接口上可校验、可演化、可回滚。前者管"理解"，后者管"输出"。第 4 章展开契约边界：规格从需求文档升级为可执行契约，schema 校验、版本演化、spec drift 的长期治理，都在那一章。</p>
+
+    <p>本章最后留一个开放点，会在第 7 章失败模式里展开。Java Code Geeks 在 2026 年 6 月提出过一个尖锐的问题：统一语言的初衷是降低领域专家与工程师之间的翻译成本，而 LLM 大幅降低了这一成本，却是靠在既有文档上做模式匹配实现的。当模型对领域语言的掌握比团队本身还熟练时，统一语言归谁所有：由人定义、由模型定义，还是由两者协商？这个问题目前没有答案，它触及的不只是工程实践，还有领域知识的权威来源。本章先把这个问题记下来，本章的叙事不依赖它的答案：无论统一语言最终归谁所有，它在 AI 语境下作为"机器可读语义契约"的职能都必须存在。但这个问题的答案会显著影响第 9 章讨论的"专用微调模型加显式边界"与"通用大模型加上下文工程"两条路线的优劣。</p>
+
+    <div class="chapter-nav">
+      <a href="../chapters/02-deterministic-boundary.html"><span class="nav-label">上一章</span>确定性边界</a>
+      <a href="../chapters/04-sdd-contract.html"><span class="nav-label">下一章</span>SDD — 契约边界</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>方法的适用范围与局限 · 确定性边界</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">极限工坊·方法卷</div>
+    <div class="sidebar-subtitle">M1 · 确定性边界</div>
+
+    <div class="sidebar-group">目录</div>
+    <ul>
+      <li><a href="../index.html">封面与阅读路径</a></li>
+      <li><a href="../chapters/00-preface.html">前言</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part I · 命题</div>
+    <ul>
+      <li><a href="../chapters/01-probabilistic-coding.html">01 概率编程的当代处境</a></li>
+      <li><a href="../chapters/02-deterministic-boundary.html">02 确定性边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part II · 三种边界</div>
+    <ul>
+      <li><a href="../chapters/03-ddd-semantic.html">03 DDD — 语义边界</a></li>
+      <li><a href="../chapters/04-sdd-contract.html">04 SDD — 契约边界</a></li>
+      <li><a href="../chapters/05-tdd-verification.html">05 TDD — 验证边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part III · 协同</div>
+    <ul>
+      <li><a href="../chapters/06-synthesis.html">06 三种边界的协同</a></li>
+      <li><a href="../chapters/07-failure-modes.html">07 各自的失败模式</a></li>
+      <li><a href="../chapters/08-applicability.html">08 方法的适用范围与局限</a></li>
+      <li><a href="../chapters/09-open-questions.html">09 开放争论</a></li>
+      <li><a href="../chapters/10-epilogue.html">10 结语</a></li>
+    </ul>
+
+    <div class="sidebar-group">附录</div>
+    <ul>
+      <li><a href="../appendix/A-tool-landscape.html">A 工具图谱</a></li>
+      <li><a href="../appendix/B-glossary.html">B 术语对照</a></li>
+      <li><a href="../appendix/C-further-reading.html">C 进一步阅读</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <h1>08 方法的适用范围与局限</h1>
+
+    <p>前面几章围绕一个命题展开：概率系统提议，确定性系统裁决。在这条命题之下，语义、契约、验证三道边界各自拦截一类失败；第 7 章进一步指出，工程纪律不会因为 AI 而变轻。本章为这套主张划定适用的范围。第 7 章的结论在三道边界适用的项目里成立，但项目类型一旦改变，结论就需要重新衡量。把语义、契约、验证落实为正式制品（领域模型、可执行规格、测试套件），是承载这三道边界的一种方式，它有明确适用的项目，也有明确不适用的项目。对相当一部分项目而言，需求侧与验证侧由一个人在快速迭代中承担、而不写成正式制品，反而是更恰当的选择。</p>
+
+    <p>本章的写法参照 McConnell 的《快速软件开发》：把不同做法并列陈述，逐一说明它适用的项目类型与各自的局限，不替读者裁定唯一答案。如此安排，意在呈现一个基本判断——每一种工程方法都只在一部分项目上成立，三道确定性边界也不例外。</p>
+
+    <h2>软件工程不存在统一的标准做法</h2>
+
+    <p>软件工程从来不存在一套适用于所有项目的标准做法。McConnell 在 1996 年的《快速软件开发》中并列了十余种生命周期模型，从纯瀑布、边写边改，到螺旋、阶段交付、演化式原型与抛弃式原型，每一种都在特定的项目类型与约束下有效；他提供的是依据项目特征选择模型的判断框架，而非一套通用流程。Brooks 在 1986 年的《没有银弹》中给出了更基础的依据：软件的本质复杂度无法被任何单一方法消除，方法所能化解的只是偶然复杂度。这一论点本书第 1 章已经引用。</p>
+
+    <p>Boehm 与 Turner 在 2003 年的《Balancing Agility and Discipline》中，把这一判断转化为可操作的方法。一个项目应偏向敏捷还是偏向计划驱动，取决于五项因素的综合评估：规模、关键性、人员、文化、动态性。敏捷与计划驱动各有最适合的项目类型，多数真实项目落在两者之间，需要依据这五项因素权衡出合适的配比。他们的核心主张是，纪律与敏捷并非对立的两极，而是须按项目与风险逐项权衡的两个维度。</p>
+
+    <p>把三道确定性边界放回这份方法清单，它的位置便清楚了：它是清单中的一组做法，而非取代清单的唯一答案。它适用于一类项目，对另一类项目，更轻的做法更为合适。下文三节先列出后一类项目，再分别说明它们成立的条件。</p>
+
+    <h2>单人开发、结果可即时检验的项目</h2>
+
+    <p>第一类是由一个人完成、且结果能够即时检验的项目。这类项目最直接的证据，来自 2026 年 Anthropic 举办的几场 Claude Code hackathon 中的非专业获奖者；它们不是孤立的个案，而是连续数场、趋向一致的结果。</p>
+
+    <p>2026 年 4 月 20 日的“Built with Opus 4.6”hackathon，官方公布的五名获奖者中有四名并非职业开发者。<sup><a href="https://claude.com/blog/meet-the-winners-of-our-built-with-opus-4-6-claude-code-hackathon">[H-01]</a></sup> 第一名 Mike Brown 是一名人身伤害律师，他的作品 CrossBeam 用于化解加州住房许可的驳回与拖延：使用者将图纸与整改函拖入工具，多个子代理并行解析文档、定位每一条整改意见，并生成报批的行动方案与回复草稿。第三名 Michał Nedoszytko 是心脏科医生，他的 PostVisit.ai 以平实的语言向患者解释诊断、分析就诊记录，并在医生复核之下提供临床证据。Mike Brown 对自己获奖的评价是：</p>
+
+    <blockquote>
+      <p>It's crazy to me that I ended up winning this contest, and I didn't write a single line of code.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">我居然赢下了这场比赛，而且一行代码都没写，这在我看来近乎离奇。</p>
+    </blockquote>
+
+    <p>在这类项目中，需求侧与验证侧并未消失，只是改由一个人在反复迭代中承担。律师最熟悉许可流程，医生最了解诊后沟通，需求直接来自本人的领域知识；成品是否正确，本人凭直接观察或快速试用即可判断，验证所依赖的同样是本人的即时检查。两道边界依然存在，只是没有被写成领域模型、规格与测试这类正式制品，而是由一个人在快速迭代中直接完成。</p>
+
+    <p>这条路径的成立条件可以明确表述：一个人能够完整掌握产品的全部需求，且成品正确与否能被这个人以低成本、即时地检验。住房许可与诊后沟通恰好同时满足这两点，非专业者因此能在数日之内做出可用的产品。</p>
+
+    <h2>领域专家自身即可验收的小型系统</h2>
+
+    <p>第二类是领域专家自身的判断即构成验收标准、无需外部测试背书的小型系统。</p>
+
+    <p>2026 年 6 月 15 日“Built with Opus 4.7”hackathon 的 Keep Thinking 奖授予了 MaestrIA。作者 Benjamin Torralbo 是一名没有编程经验的二十岁青年，他为身为木匠的父亲 Juan Rodrigo Torralbo（智利 Chiloé 的持证木工师傅）做了一个家庭维修诊断工具，能实时给出诊断以及预算与工期的估算。<sup><a href="https://claude.com/blog/meet-the-winners-of-built-with-opus-4-7-claude-code-hackathon">[H-02]</a></sup> 他的原话是：</p>
+
+    <blockquote>
+      <p>Claude Code lets a 20-year-old from Chiloé with no programming experience build software that his own dad can use.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">Claude Code 让一个来自 Chiloé、没有编程经验的二十岁年轻人，做出了他父亲能用的软件。</p>
+    </blockquote>
+
+    <p>4.6 场 Keep Thinking 奖的 TARA 属于同一类。作者 Kyeyune Kazibwe 是道路与基础设施专家，工具将行车记录仪拍摄的路面影像转换为完整的投资评估，分析路面状况并给出经济分析与公平性评分。<sup><a href="https://claude.com/blog/meet-the-winners-of-our-built-with-opus-4-6-claude-code-hackathon">[H-01]</a></sup> 这类项目的共同之处在于，成品正确与否的判断标准就存在于领域专家本人的经验之中：木工师傅清楚维修诊断是否合理，基础设施专家清楚路面评估是否准确。他们无须把这套标准外化为规格与测试，因为他们本身就是验收者。其成立条件是：领域专家既是需求的来源，又是最终的验收者，且产品的正确性具有清晰的领域判断标准，不依赖于隐蔽的边界场景。</p>
+
+    <h2>非技术人员独立交付的完整产品</h2>
+
+    <p>前两类或许还会被视作 hackathon 的限时之作，下面这个案例则说明，这条路径并不止步于演示原型。Claude 官方完整记录了一名非技术背景的产品经理，如何在六周内用 Claude Code 做出并上线一款压力管理应用。<sup><a href="https://claude.com/blog/how-a-non-technical-project-manager-built-and-shipped-a-stress-management-app-with-claude-code-in-six-weeks">[H-03]</a></sup> 六周、完整上线，比数日完成的比赛作品更能说明这条路径在真实交付中同样可行。</p>
+
+    <p>但有一点需要如实区分：上线并不等于长期可维护。这条路径能把产品做到可用，却不能保证它在长期演化、他人接手、规模增长之后依然稳定可靠。这条界限留待本章后文讨论。</p>
+
+    <h2>成败取决于需求侧与验证侧能否守住</h2>
+
+    <p>上述案例容易被读作“零基础也能开发软件”，而这是把少数成功的个案误当成普遍规律。更准确的判断是：这些人之所以成功，在于他们恰好做好了两件事——把需求讲清楚（清晰而有条理地输入，将模糊的想法逐步具体化），以及持续检查结果（反复观察、试用，并把不符之处反馈回去再行修改）。</p>
+
+    <p>这两件事，分别对应本书所称的需求侧与验证侧。成功的非专业者并没有跳过这两道边界，而是用人工的快速迭代把它们守住了。反之，讲不清需求、又不愿反复检查的人，即便同样借助 AI，也做不出可用的产品。这也解释了为何在这条路径上取得显著成功的人并不多：它对个人的需求表达能力与持续验证的耐心要求很高，而这种能力在未经训练时并不普遍。决定成败的正是这一点。</p>
+
+    <p>最能说明这一点的，是 4.7 场获三等奖的 Maieutic。作者 Paula Vásquez-Henríquez 是智利 Universidad del Desarrollo 的计算机课教师，也是研究 AI 与学生互动的博士研究者。这个工具要求学生先以自然语言写出规格，再开始编写代码，过程中关闭自动补全，并通过“意图—代码比对”（Intent-Diff Review）将最终代码与最初的规格逐条对照，找出偏离与缺陷。<sup><a href="https://claude.com/blog/meet-the-winners-of-built-with-opus-4-7-claude-code-hackathon">[H-02]</a></sup> 一名非软件工程背景的教育者，其作品本身就在执行规格驱动与规格漂移检测：它把“先讲清需求，再核对成品是否偏离最初的需求”这一要求固化进工具，强制每一个使用者执行。这说明，需求侧与验证侧并非职业工程师的专属，但它们确实是这条路径上成败的分界——守得住的人做成，守不住的人做不成。</p>
+
+    <h2>人工迭代失效的条件</h2>
+
+    <p>划清适用的范围，也必须划清不适用的范围，否则本章会被误读为“正式纪律并无必要”。在前面几类项目里，这两道边界由一个人通过快速迭代来承担。这种做法能够成立，依赖四个前提；其中任何一个被打破，就必须回到把语义、契约、验证写成正式制品的做法。</p>
+
+    <p>其一，规模超出一个人能够掌握的范围。即便始终由一个人开发，当系统大到他无法在头脑中保持全部术语的一致时，语义就必须被写成显式的领域模型，作为头脑之外的稳定记忆；否则他自己也会在系统的不同部分对同一个术语作出不同的理解，含义随之漂移。这正是第 3 章语义边界所要解决的问题。</p>
+
+    <p>其二，产品需要交由他人接手或长期维护。只存在于原作者头脑中的需求标准与验收标准，无法随产品一同传递：换了维护者，接手的人并不具备原作者的领域直觉；即便仍是原作者，隔了足够长的时间回头，当初的判断依据也已模糊。要让这些标准在人员或时间更替之后依然可用，就必须把它们写成规格与测试这类可留存、可复核的制品。</p>
+
+    <p>其三，多个人同时开发。一旦有多人并行推进，各人的判断不会自动保持一致，必须把彼此的约定写成机器可校验的契约，使每个人的输出在同一接口上接受裁决，而不依赖各自的主观把关。这是第 4 章契约边界的工程位置。</p>
+
+    <p>其四，错误不再能凭直接观察发现。金额计算错误、并发竞态、权限漏洞、数据损坏，以及演示中不会出现的边界场景，这些失败都不会显现在快速试用里，人工检查无从察觉，只能依靠测试套件与规格来拦截。这是第 5 章验证边界所承担的职责。</p>
+
+    <p>第 5 章引用的 monday.com“80% 陷阱”、第 6 章引用的 Osmani 工作谱系，所指的正是这条界限：靠前的那部分功能，人工迭代足以完成；最后那部分，则必须把语义、契约、验证写成正式的、可供校验的制品。非专业者做出出色的初版，与这一初版能否在长期演化中保持可靠，是两个不同的问题；前者证明人工迭代这条路径确实有效，并不构成对后者所需纪律的否定。</p>
+
+    <h2>本章小结</h2>
+
+    <p>三道确定性边界，是一份关于“确定性可以置于工程链条哪几个位置”的说明，而非一条“所有项目都必须如此”的规定。确定性裁决必须落在某处，但它由正式制品承担，还是由一个人在快速迭代中承担，取决于项目的规模、结果检验的难易、需要维护的时长，以及参与协作的人数。</p>
+
+    <p>2026 年这几场 hackathon 的非专业获奖者，证明了人工迭代这条路径确实有效，对某一类项目甚至是最优选择。它之所以有效，正因为这些人守住了需求侧与验证侧——改变的只是由谁来承担，而非取消了边界。把简单项目强行套上三道正式边界，是过度工程；把需要长期演化、多人协作的系统交给一个人、仅靠快速迭代来完成，则是相反方向的失误。两者都把方法用在了不适合的项目上，代价同样真实。如何选择，最终回到 Boehm 与 Turner 的那条判断：依据项目特征与风险逐项权衡，没有统一的答案。</p>
+
+    <div class="chapter-nav">
+      <a href="../chapters/07-failure-modes.html"><span class="nav-label">上一章</span>各自的失败模式</a>
+      <a href="../chapters/09-open-questions.html"><span class="nav-label">下一章</span>开放争论</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

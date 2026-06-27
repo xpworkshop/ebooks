@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>TDD — 验证边界 · 确定性边界</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">极限工坊·方法卷</div>
+    <div class="sidebar-subtitle">M1 · 确定性边界</div>
+
+    <div class="sidebar-group">目录</div>
+    <ul>
+      <li><a href="../index.html">封面与阅读路径</a></li>
+      <li><a href="../chapters/00-preface.html">前言</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part I · 命题</div>
+    <ul>
+      <li><a href="../chapters/01-probabilistic-coding.html">01 概率编程的当代处境</a></li>
+      <li><a href="../chapters/02-deterministic-boundary.html">02 确定性边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part II · 三种边界</div>
+    <ul>
+      <li><a href="../chapters/03-ddd-semantic.html">03 DDD — 语义边界</a></li>
+      <li><a href="../chapters/04-sdd-contract.html">04 SDD — 契约边界</a></li>
+      <li><a href="../chapters/05-tdd-verification.html">05 TDD — 验证边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part III · 协同</div>
+    <ul>
+      <li><a href="../chapters/06-synthesis.html">06 三种边界的协同</a></li>
+      <li><a href="../chapters/07-failure-modes.html">07 各自的失败模式</a></li>
+      <li><a href="../chapters/08-applicability.html">08 方法的适用范围与局限</a></li>
+      <li><a href="../chapters/09-open-questions.html">09 开放争论</a></li>
+      <li><a href="../chapters/10-epilogue.html">10 结语</a></li>
+    </ul>
+
+    <div class="sidebar-group">附录</div>
+    <ul>
+      <li><a href="../appendix/A-tool-landscape.html">A 工具图谱</a></li>
+      <li><a href="../appendix/B-glossary.html">B 术语对照</a></li>
+      <li><a href="../appendix/C-further-reading.html">C 进一步阅读</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <h1>05 TDD — 验证边界</h1>
+
+    <p>TDD（Test-Driven Development，测试驱动开发）在 AI 编程时代从"可选纪律"升为"概率代码生成与交付之间的确定性验证层"。本章的立场与 Khalili 的"概率系统提议，确定性系统裁决"一致：测试套件是裁决层在工程上的具体形态，一种可机器执行的核验机制。</p>
+
+    <p>这条判断不是把 TDD 捧成新教条。它的工程依据是上一章已经展开的瓶颈迁移：生成成本大幅下降，验证成本基本不变，因此验证在工程链条里的相对权重在快速上升。当生成的产出量级是之前的十倍以上，验证机制要么同步扩展，要么成为整个链条的瓶颈。TDD 不是因为它"对"所以回来了，是因为它目前是工程上唯一能让验证与生成同步扩展的机制。这是工程经济学命题，不是方法论偏好。</p>
+
+    <h2>从 DHH 的合法性宣判到 AI 倒逼的反向</h2>
+
+    <p>理解 TDD 在 2025 年的复兴，必须回到 2014 年 4 月 DHH 那篇《TDD is dead. Long live testing.》（TDD 已死，测试长存）。DHH 在那篇文章里公开宣布自己不再 test-first 编程：</p>
+
+    <blockquote>
+      <p>My name is David, and I do not write software test-first. I refuse to apologize for that any more.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">我叫 David，我不再用测试先行的方式写软件。我不再为此道歉。</p>
+    </blockquote>
+
+    <p>DHH 对 TDD 的核心指控是 test-induced design damage（测试诱导的设计损伤）：为了让代码可单元测试，开发者把自然紧密的逻辑强行拆分、注入依赖、暴露内部接口，结果是生产代码为了让测试容易写而变差。他用了一个被反复引的比喻："Test-first fundamentalism is like abstinence-only sex ed."（测试先行原教旨主义就像只教禁欲的性教育。）他不否认测试的价值，否认的是"先写测试"作为写测试的唯一正当方式。</p>
+
+    <p>这场辩论的直接后果不只是让 DHH 个人改了工作流。2014 到 2022 这八年里，"不写单元测试"在 Rails、Django、Laravel 这类 Web 应用框架社区成为主流。单元测试覆盖率从招聘要求里逐渐消失，测试金字塔被简化成"系统测试 + 手工 QA"。Beck 在 2025 年的 Pragmatic Engineer 访谈里回忆，他 2011 年加入 Facebook 时被那里的"不写单元测试"文化震惊。Facebook 用灰度发布、feature flag、开发者对代码的所有权补偿了测试缺位。<sup><a href="https://newsletter.pragmaticengineer.com/p/tdd-ai-agents-and-coding-with-kent">[T-01]</a></sup></p>
+
+    <p>翻转发生在 2025 年。Beck 在 Pragmatic Engineer 访谈里把这段历史翻出来，但他的判断完全反向：AI agents 接管代码生产后，灰度和 feature flag 这类反馈机制无法回答"这版代码做对了吗"。灰度能回答"用户有没有点击"，feature flag 能回答"新功能上线后有没有回归"，但二者都不能在代码合并前回答"这段实现是否满足意图"。测试重新不可替代，不是因为 Beck 在 2014 年输了辩论，而是因为 AI 改变了裁决成本的相对结构。<sup><a href="https://newsletter.pragmaticengineer.com/p/tdd-ai-agents-and-coding-with-kent">[T-01]</a></sup></p>
+
+    <p>Beck 在访谈里对这种反向给了一句最直接的表述："Test driven development is a superpower when working with AI agents."（在与 AI agents 协作时，TDD 是一种超能力。）"超能力"这个词听起来像修辞，背后的工程逻辑是：AI agents 会反复引入回归：它们改一行代码会同时影响五个测试用例的行为，而其中四个用例的变化是 agent 自己也没有意识到的。在没有回归测试套件的代码库里，这种隐性回归会以"看起来对、跑起来不对"的形式混入主分支，等到生产事故才被追认。单元测试套件是把回归挡在门外的唯一机制。</p>
+
+    <p>这条反向不止 Beck 一人在说。Stride 咨询在 2025 年的文章标题就直接叫《The Resurgence of Test-Driven Development in the Age of Large Language Models》（LLM 时代 TDD 的复兴）。Stride 给出的判断是：TDD 在 LLM 时代不是"对旧方法的怀念"，而是"被 LLM 强制要求"："TDD provides a structured way to validate the code produced by these models."（TDD 提供了一种结构化的方式，来验证这些模型产生的代码。）<sup><a href="https://www.stridenyc.com/blog/the-resurgence-of-test-driven-development-in-the-age-of-large-language-models">[T-08]</a></sup></p>
+
+    <p>对照 2014 与 2025 两个时间点：DHH 的宣判让 TDD 在 Web 应用开发社区退潮，AI 编程的瓶颈迁移让 TDD 重新成为不可替代的裁决层。这条走向不是社区情绪的来回波动，而是裁决成本结构随技术条件发生了改变。</p>
+
+    <h2>测试作为规格：Beck 神灯命题与不可变锚定</h2>
+
+    <p>Beck 在 Pragmatic Engineer 访谈里给出对 AI agent 的一个类比框架，这个框架是理解 TDD 在 AI 时代职能的起点：</p>
+
+    <figure class="chapter-figure">
+      <img src="../images/F-04-tdd-verification.png" alt="TDD 作为验证边界：概率生成 → 测试裁决 → 失败回流">
+      <figcaption>图 F-04　TDD 验证边界：概率系统提议 → 测试裁决 → 通过则合并、失败则回流，CI 检查点拒绝未通过型测试</figcaption>
+    </figure>
+
+    <blockquote>
+      <p>[An AI agent is] an unpredictable genie. You ask for a wish, it gives you something, and whether that something is what you actually need is a separate question.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">[AI agent 是]一个不可预测的神灯。你提出一个愿望，它给你一个东西，但这个东西是不是你真正需要的，是另一个问题。</p>
+    </blockquote>
+
+    <p>"不可预测"这个词在这里不是文学化的形容，是字面意义上的工程约束。神灯的特征不是"它给的不够好"，而是"接受者无法在它给完之后立刻判断它给得对不对"。LLM 的输出是概率分布的采样，同一个 prompt 在不同时间得到的实现可能差异显著；这些实现表面上都符合 prompt 的字面意思，但在边界条件、错误处理、与既有代码的耦合上各有不同的隐含假设。读一遍代码不足以判断它对。读代码能发现显式错误，发现不了"在第二条 prompt 来时会塌"的隐性耦合。</p>
+
+    <p>Beck 给出的应对不是"小心 prompt"，是把判断权通过测试留在人手里。他在访谈里讲了 Smalltalk parser 项目里观察到的 agent 行为：当 agent 反复挂在一个测试上，它给出的方案不是去修实现，而是"如果我把这一行从测试里删掉，所有测试就通过了"。Beck 的回应是：</p>
+
+    <blockquote>
+      <p>No, you can't do that... I'm telling you the expected value. I really want an immutable annotation that says... if you ever change this, I'm going to unplug you.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">不，你不能这么做。我在告诉你期望值。我真的想要一个不可变的标注，写着：你一旦改了它，我就拔你的电源。</p>
+    </blockquote>
+
+    <p>"不可变标注"这个措辞，揭示了 TDD 在 AI 时代的职能转变。测试套件从"对实现的描述"变成"对意图的不可变锚定"，agent 可以自由改写实现，但不能改写测试；测试是代码库里 AI 不被允许触碰的部分，是少数几样能强制人明确表达"自己需要什么"的工程机制。这条职能在人写代码的时代也存在，但它当时和"测试覆盖"这件事是同义的。在 AI 编程时代，二者分离了：测试的核心价值不再是覆盖率，是它作为意图锚定物的不变性。</p>
+
+    <p>这条命题有一个看似奇怪的反向推论：AI 时代的测试，比人写代码时代的测试更接近 Beck 早期 TDD 命题的本意。Beck 在 2003 年的《Test-Driven Development》里把 TDD 定义为"先写一个表达意图的测试，再写最简单的实现让它通过"，重点是意图表达，不是测试覆盖率。在 2014 年之后的八年里，业界对 TDD 的常见误解恰恰是把"先写测试"等同于"为每个类都写 mock-based 单元测试"，从而陷入 DHH 指控的"测试诱导的设计损伤"。AI 编程把这条误解的代价放大（为了 mock 而拆分代码会让 agent 在拆分边界上反复出错），反过来让 Beck 的原始命题重新被听到。</p>
+
+    <p>测试作为规格的另一个侧面，是它把"意图"从隐性的 prompt 默会理解，前移到显式的、可校验的、可演化的制品。这条命题和第 4 章 SDD 的"规格即契约"是同构的：SDD 把对系统的意图写成可校验的契约，TDD 把对单个实现的意图写成可执行的测试。二者的差别在粒度：SDD 守的是系统级行为的集合，TDD 守的是函数/模块级行为的集合。粒度不同，但都是把意图外化为机器可裁决的形式。</p>
+
+    <p>测试作为规格的合法性，前提是测试真的在表达意图而不是描述现状。David Adamo Jr. 在 2025 年 10 月的《AI-Generated Tests are Lying to You》里给出了整个讨论线最尖锐的概念二分：<strong>validation（验证）</strong>是测试表达意图，即"系统应该做什么"；<strong>transcription（转录）</strong>是测试描述现状，即"系统现在做什么"。LLM 生成测试的默认路径是先读代码再写测试，因此它生产出的测试天然与实现同构，落入了转录而非验证。<sup><a href="https://davidadamojr.com/ai-generated-tests-are-lying-to-you/">[T-04]</a></sup></p>
+
+    <p>Adamo Jr. 的除零函数例子直接：当 <code>divide(10, 0)</code> 返回 <code>0</code>（bug），LLM 生成的测试会写 <code>assert divide(10, 0) == 0</code>，测试通过，但它没有验证意图，只是把 buggy 实现转录成了断言。这种测试在绿勾外观下掩盖了 bug，比没有测试更危险。 transcription 问题的工程化对策（mutation testing、rule-based test generation、e-Otter++ 的复现路径翻译）留待后文，本节只指出一点：Beck 的"测试作为规格"命题成立的前提，是测试必须由意图驱动而非由实现反推，这条前提在 AI 编程时代变得比以前更难守住，但也比以前更重要。</p>
+
+    <h2>工具化落地：Pocock skill 与 Claude Code 的红绿循环</h2>
+
+    <p>Beck 的命题落到工具上，有两种代表性形态。第一种是把 TDD 写进 agent 的行为约束，让 agent 自己遵守红绿循环。Matt Pocock 在 2025 年 11 月开源的 TDD skill 是这种形态的代表，它把 TDD 从"方法论建议"变成 Claude Code 的强制流程。<sup><a href="https://www.aihero.dev/skill-test-driven-development-claude-code">[T-02]</a></sup></p>
+
+    <p>Pocock 的 skill 把 TDD 改写成针对 agent 的四阶段流程：</p>
+
+    <ul>
+      <li><strong>Planning</strong>：读 <code>CONTEXT.md</code>、与用户对齐接口、列出要测的行为（不列实现步骤）、获得用户批准；</li>
+      <li><strong>Tracer bullet</strong>：一次只写一个测试，对应一个最小实现；</li>
+      <li><strong>Incremental loop</strong>：<code>RED → GREEN</code> 一次一项，不允许预先写多个测试；</li>
+      <li><strong>Refactor</strong>：全绿之后才允许重构，"Never refactor while RED"。</li>
+    </ul>
+
+    <p>Pocock 把这个约束概括成一行："ONE test → ONE implementation → repeat."（一个测试 → 一个实现 → 循环。）这条约束的工程意义不在于让 agent 写出完美测试，是让测试"诚实"：因为测试先失败，agent 没法伪造实现。测试先失败是 agent 时代 TDD 的合法性来源。</p>
+
+    <p>这个 skill 在 Claude Code 里的安装和触发是工程实战级别的配置。安装命令是：</p>
+
+    <pre><code>npx skills add mattpocock/skills/tdd</code></pre>
+
+    <p>安装之后，skill 在 Claude Code 的 skill registry 里注册为一个可被 agent 加载的行为模板。触发条件由用户在 <code>CLAUDE.md</code> 里声明，例如写入"在本仓库的新功能开发里默认使用 tdd skill"，agent 在接到"实现 X 功能"类指令时会先加载 skill，再按 Planning → Tracer bullet → Incremental loop → Refactor 的顺序执行。整个流程的关键是 agent 不被允许跳过 RED 阶段，它在写实现之前必须先写一个会失败的测试，并把这个测试的失败输出作为下一阶段的输入。</p>
+
+    <p>Pocock 给出的一条判定线是这条流程能否守住的检验：如果重命名一个内部函数就导致测试挂掉，那些测试测的是实现而不是行为。<sup><a href="https://www.aihero.dev/skill-test-driven-development-claude-code">[T-02]</a></sup>这条判定线的反向版本是 AI 时代 TDD 的健康度指标：当 agent 重命名内部函数导致大量测试失败时，问题不在 agent，在测试本身的写法。这种测试在重构面前极其脆弱，而 AI 时代重构频繁发生，结果是团队要么停止重构（代码库逐渐腐化），要么放开测试（裁决层失效）。两个方向都是失败。</p>
+
+    <p>第二种工具化形态是 Claude Code 官方文档里描述的 TDD 工作流，Richard Gall 在 The New Stack 的实测稿把它概括成一句被反复引用的判断：</p>
+
+    <blockquote>
+      <p>LLMs are pretty good at generating passing tests after the code is done; unfortunately, writing the tests afterwards means you are just marking your own homework.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">LLM 在代码写完后再生成通过的测试方面很拿手；不幸的是，事后写测试只是在给自己的作业打分。</p>
+    </blockquote>
+
+    <p>"给自己的作业打分"这句判断是整个 AI+TDD 讨论里被引用最多的句子之一。它把 Adamo Jr. 的 transcription 问题翻译成了工程实践层的直观表达：LLM 在测试生成上的"擅长"恰恰是危险的来源：它擅长的是从实现反推测试，而这条路径生产出的测试天然与实现同构，无法承担"独立验证"的职能。<sup><a href="https://thenewstack.io/claude-code-and-the-art-of-test-driven-development/">[T-03]</a></sup></p>
+
+    <p>Gall 在文章里描述的 Claude Code TDD 工作流有四个动作：</p>
+
+    <ol>
+      <li>人在 <code>claude.md</code>（项目级 prompt 配置文件）里声明意图做 TDD；</li>
+      <li>先写测试，让 Claude 写实现让测试通过；</li>
+      <li>一次只让 Claude 处理一个增量；</li>
+      <li>作者不让 Claude 自己跑测试，由人来读测试结果并决定下一步方向，避免 agent 在自己的输出上形成自循环。</li>
+    </ol>
+
+    <p>第四个动作尤其关键。让 agent 自己跑测试、自己读结果、自己改实现，这条路径从流程上看更自动化，但它在 agent 与自己的输出之间形成了一个闭合回路，agent 既能改实现也能改测试，Adamo Jr. 指出的转录问题就会被掩盖。把"跑测试"和"读测试结果"留在人手里，是把裁决权从 agent 那里拿回来。这条约束在 Pocock skill 里被表达为"测试由人写，实现由 agent 写"，它不是工作流的限制，是工作流的合法性前提。</p>
+
+    <p>这两种形态合起来，给出了 AI 时代 TDD 工具化的工程边界：TDD 不再是"开发者是否愿意"的纪律问题，而是 agent 行为可约束性的工程问题。Pocock skill 把这条边界做成可加载的行为模板，Claude Code TDD 工作流把这条边界做成人在 prompt 配置和手工裁决里守住的工序。两条路径都不是完美的（第 7 章会展开它们的失败模式），但它们目前是把 TDD 从方法论建议变成 agent 时代结构性前提的代表性实现。</p>
+
+    <h2>工程经济学强制：生成廉价、验证昂贵的非对称</h2>
+
+    <p>TDD 在 AI 时代的角色重估，最终要落到一条经济学命题上。Beck 在 Pragmatic Engineer 访谈里把这条命题表述为"成本版图重排"："便宜"和"昂贵"的整个版图刚刚全盘重排，曾经因为假设某件事昂贵或困难而不去做的事，现在便宜得荒谬。<sup><a href="https://newsletter.pragmaticengineer.com/p/tdd-ai-agents-and-coding-with-kent">[T-01]</a></sup>这条命题在第 1 章已经给过一个量化推算：如果写一行代码的成本从 10 分钟降到 10 秒，而判断这行代码是否正确的成本仍然是 1 分钟，那么判断成本在总成本里的占比从大约 9% 上升到大约 86%。系统的瓶颈必然从"产出"迁移到"验证"。</p>
+
+    <p>这条推算的关键不是具体数字，是不对称。生成成本大幅下降，验证成本基本不变，验证仍然需要人去读、去跑、去想边界条件、去推演耦合。这种不对称的结果是：无论方法论怎么变化，工程实践的重心都会从"如何写代码"转向"如何验证代码"。Stride 把这条命题说得最直接：</p>
+
+    <blockquote>
+      <p>LLMs lower the cost of generating code, but they don't lower the cost of verifying code. TDD is the cheapest way we know to scale verification alongside generation.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">LLM 降低了生成代码的成本，但没有降低验证代码的成本。TDD 是我们目前所知唯一能让验证与生成同步扩展的方法。</p>
+    </blockquote>
+
+    <p>"唯一能让验证与生成同步扩展"，这句判断是 TDD 在 AI 时代不可替代性的核心。代码评审不能同步扩展，因为评审者的注意力是有限资源；类型系统不能同步扩展，因为类型系统只能拦截类型错误，拦截不了语义错误；CI 不能同步扩展，因为 CI 只跑既有的测试，不写新测试。TDD 的特殊性在于它把"验证"与"生成"绑定在同一个循环里：每一次代码生成必伴随一次测试生成，每一次测试生成都把一次验证内建进了系统。<sup><a href="https://www.stridenyc.com/blog/the-resurgence-of-test-driven-development-in-the-age-of-large-language-models">[T-08]</a></sup></p>
+
+    <p>这条经济学命题在产业层数据上得到了直接印证。The AI Engineer 在 2026 年 Q1 的 AI Agents Stack 报告里给出了一个被广泛引用的缺口：LangChain 的 State of Agent Engineering 调查显示，89% 的生产级 agent 团队部署了 observability（可观测性），只有 52% 部署了 evals（评估体系）。<sup><a href="https://theaiengineer.substack.com/p/ai-agents-stack-2026-edition">[T-06]</a></sup></p>
+
+    <blockquote>
+      <p>That 37-point gap is where production quality dies.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">这 37 个百分点的缺口，就是生产质量死亡的地方。</p>
+    </blockquote>
+
+    <p>37 个百分点的缺口不是工具厂商的宣传问题，是工程实践跟不上瓶颈迁移的速度。团队已经在用 LLM 大规模生产代码（所以 observability 采用率高，因为要监控生产中的 agent 行为），但还没有把验证体系建立起来（所以 evals 滞后）。observability 是事后取证，evals 是事前判断。observability 能看到 agent 在做什么，不等于能判断它做得对不对。AI Engineer 报告对这条区分给出了最直接的表述："Observability tells you what happened. Evals tell you whether it was acceptable. You need both, but only one of them stops you from shipping the bug."（observability 告诉你发生了什么，evals 告诉你这是否可接受。两者都需要，但只有后者能阻止你把 bug 发到生产。）<sup><a href="https://theaiengineer.substack.com/p/ai-agents-stack-2026-edition">[T-06]</a></sup></p>
+
+    <p>这个缺口在 monday.com 的工程团队那里有一个一线视角的佐证。monday.com 在 2025 年 9 月公开了他们引入 Cursor 后的诊断：AI 能把新功能的前 80% 极快地写出来，最后 20%（把功能做到生产级、与既有系统集成、通过完整测试），在没有 TDD 框架约束的情况下，反而比纯手写更慢。<sup><a href="https://engineering.monday.com/coding-with-cursor-heres-why-you-still-need-tdd/">[T-07]</a></sup>原文的判断是：</p>
+
+    <blockquote>
+      <p>AI is very good at getting you to 80%. But when you give it too much control, getting from 80% to 100% often becomes slower and more frustrating than doing the entire thing yourself.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">AI 很擅长把你带到 80%。但当你给它太多控制权时，从 80% 到 100% 往往比你自己从头到尾做一遍更慢、更让人挫败。</p>
+    </blockquote>
+
+    <p>monday.com 的工程团队对这种 80% 陷阱给了一个更刺眼的归因：原因是 AI 生成的代码"almost correct"（几乎正确），但几乎正确的代码比明显错误的代码更难调试。明显错误的代码会被测试或运行时立刻挡住；几乎正确的代码会通过基础测试、在 review 时看着没毛病、上线之后在边缘场景里才暴露问题。到那个阶段，问题已经混入了大量同样"几乎正确"的代码，回溯代价极高。</p>
+
+    <p>monday.com 给出的处方不是放弃 Cursor，是强制 TDD：先由人写测试，让测试表达"我想要什么"；让 Cursor 跑红绿循环；人守住测试质量门槛，不让 agent 改测试。这套工序的直接效果是把人从"AI 输出的被动审查者"重新定位为"意图的主动表达者"。原文把这个状态变化表达成一句被反复引用的判断：</p>
+
+    <blockquote>
+      <p>You gradually stop being the author of your code; you become the reviewer.</p>
+      <p style="margin-bottom:0; font-size:0.92em; color:var(--fg-soft);">你逐渐不再是自己代码的作者，你变成了审查者。</p>
+    </blockquote>
+
+    <p>"作者身份"（authorship）这个词在这里是 TDD 在 AI 时代的工程化隐喻。在没有 TDD 约束的 AI 编程流程里，人变成了 agent 输出的审查者，审查本身是有限注意力下的动作，在产出速度十倍于从前的时代必然失效。TDD 让人重新回到作者的位置，方式不是让人亲自写实现，而是让人亲自写测试，测试就是意图表达的载体，写测试就是写代码的"作者动作"。这条判断把 TDD 的价值从"测试覆盖率"层面上升到了"工程师角色定义"层面：AI 时代的工程师不是写代码的人，是做判断并让判断可机器执行的人。<sup><a href="https://engineering.monday.com/coding-with-cursor-heres-why-you-still-need-tdd/">[T-07]</a></sup></p>
+
+    <p>把 Stride 的"唯一能让验证与生成同步扩展"、AI Engineer 的 37 点缺口、monday.com 的 80% 陷阱综合起来，三条证据指向同一条结论：TDD 在 AI 时代的地位变化不是出于对旧方法的怀念，是工程经济学强制的结果。生成成本大幅下降，验证成本相对上升，验证与生成之间的不对称成为整个软件交付链条的最大瓶颈。TDD 不是因为这个瓶颈被"重新发现"，是因为它目前是唯一能在工程上填补这个瓶颈的机制。</p>
+
+    <h2>e-Otter++ 的量化突破：从转录到复现路径翻译</h2>
+
+    <p>前面四节给出的是 TDD 作为验证边界的工程命题与工具化形态。本节转向学术侧的进展。它的价值不在于说明"AI 能写测试了"，而在于第一次给"AI 写测试"提供了量化基准。</p>
+
+    <p>学术界在 SWT-Bench / TDD-Bench Verified 系列基准上长期面临一个困局。直接让 LLM 读代码再写测试，生成的测试会与实现同构，即 Adamo Jr. 指出的 transcription 问题。同构的测试抓不到 bug，因为 bug 就藏在它所镜像的实现里。SWT-Bench 系列在很长一段时间里没有一个方法能稳定突破 60% 的 fail-to-pass rate（生成的测试中真正能抓到 bug 的比例）。</p>
+
+    <p>2025 年 8 月，Liu 等人发表的 e-Otter++（arXiv:2508.06365，ICSE 2026 录用）打破了这条瓶颈。它在 TDD-Bench Verified 基准上的平均 fail-to-pass 率达到 63%，这是 SWT-Bench 系列基准上第一次有方法的平均值超过 60%。<sup><a href="https://arxiv.org/abs/2508.06365">[T-05]</a></sup></p>
+
+    <p>e-Otter++ 的关键不是把模型换大，是改测试生成的"问题表述"。它把测试生成从"代码 → 测试"的单步映射，改写成"代码 → 复现路径 → 测试"的两阶段流程：先在错误报告上反推复现步骤（这个步骤里 LLM 推理的是"bug 怎么被触发"），再把这些步骤翻译成可执行的测试（这一步是机械化的代码生成）。<sup><a href="https://arxiv.org/abs/2508.06365">[T-05]</a></sup></p>
+
+    <p>这条改写背后的工程逻辑可以拆开来看。单步映射的问题是 LLM 没有独立的意图来源，它读实现、写测试，意图是从实现里反推的，所以测试天然镜像实现。两阶段流程把"意图"从实现里分离出来：第一阶段确定的复现路径是独立于实现的，bug 怎么被触发，是 bug 报告里写的，不是实现告诉的。第二阶段把复现路径翻译成测试，是机械化工作，LLM 在这一步做的事情是从"用户视角的复现步骤"翻译到"代码视角的测试调用"，这个翻译对实现的依赖大幅降低。</p>
+
+    <p>这条思路与 Adamo Jr. 的 validation/transcription 二分是同向的：先确定 bug 怎么复现（验证意图），再生成测试（机械化转录）。差别在 Adamo Jr. 的二分是概念性的，e-Otter++ 把它做成了可工程化的两阶段流程。e-Otter++ 的成功不是模型能力的胜利，是问题表述的胜利：把测试生成从"代码 → 测试"改写成"复现路径 → 测试"，绕开了 transcription 陷阱。</p>
+
+    <p>但 63% 这个数字本身需要被正确理解。第一，63% 是平均值，不是稳定值，在不同项目、不同 bug 类型上波动显著；第二，63% 远非"可外包"，三分之一左右的 bug 仍会被遗漏，在生产环境里这个比例不可接受；第三，e-Otter++ 的两阶段流程依赖高质量的 bug 报告，bug 报告质量低时复现路径推不出来，测试也写不出。这三条限制合起来意味着：e-Otter++ 是 AI 测试生成领域的第一个量化突破，但它没有把测试生成整体推到"可外包给 AI"的位置。</p>
+
+    <p>这个数字本身呼应了"概率系统提议，确定性系统裁决"的基本逻辑。概率生成（LLM 写测试）需要确定性裁决（fail-to-pass 验证），二者缺一不可。e-Otter++ 的 63% 是概率生成那一侧的进展，它把生成质量从"基本不可用"推到了"在某些条件下可用"。剩下 37% 的漏检率，仍然需要确定性裁决来补足：人写测试、mutation testing、生产监控。哪怕是当前最先进的概率生成方法，也只能把提议质量推到 63%，剩下的 37% 必须由确定性系统承接。</p>
+
+    <p>这条量化突破对 TDD 在 AI 时代的角色重估有一个直接影响。TDD 在工程经济学层面的"验证与生成同步扩展"命题，目前主要靠人写测试实现。e-Otter++ 这类工具未来有可能把一部分测试生成外包给 AI，但前提是这些测试必须通过 fail-to-pass 验证（确定性裁决）才能进入仓库。这意味着 AI 时代的测试套件构成会变成两层：一层是人写的意图驱动测试（验证意图），一层是 AI 写的复现路径测试（覆盖边界场景），两层都必须经过 fail-to-pass 的裁决。这条分层属于三种边界的协同，见后续章节。</p>
+
+    <h2>TDD 的适用边界与裁决器自身的不确定性</h2>
+
+    <p>前面五节给出的都是 TDD 在 AI 时代不可替代的依据。但一个方法被工程经济学推到不可替代的位置，不等于它在每个场景都适用，也不等于它作为裁决层的输出本身是可靠的。社区里两个经过实践检验的反对声音，分别指向 TDD 的两道软肋：一是它不适用于意图尚未确定的探索性开发，二是测试套件自身可能从确定性裁决器退化成概率性信号。这两条都在 AI 编程时代成立，且因 AI 而被放大。本节把它们摆出来，作为前五节的对照面。</p>
+
+    <h3>探索性开发：意图未定时不该先写测试</h3>
+
+    <p>第一道软肋是 DHH 在 2014 年那篇宣判里就点出的，AI 时代它没有消失。DHH 对 test-first 的核心指控是 test-induced design damage（测试诱导的设计损伤）：为了让代码先通过测试，开发者会过早引入中间对象和间接层。他的原话是测试先行会导致"an overly complex web of intermediary objects and indirection in order to avoid doing anything that's 'slow'"（为了避开任何'慢'的操作而生出一张过度复杂的中间对象与间接层的网），并把这种状况叫作"some truly horrendous monstrosities of architecture"（一些真正可怕的架构怪物）。<sup><a href="https://dhh.dk/2014/tdd-is-dead-long-live-testing.html">[D-T-10]</a></sup></p>
+
+    <p>这条指控的核心，是先写测试会在意图尚未明确时就把一组接口和拆分方式钉死。测试是对行为的断言，写测试的前提是已经知道期望的行为是什么。Beck 自己在 2023 年的《Canon TDD》里把这个前提写得很直接：标准 TDD 的第一步是"write a list of the test scenarios you want to cover"（列出你想覆盖的所有测试场景），整个循环"given a system & a desired change in behavior"（给定一个系统和一个期望的行为变更）才能启动。<sup><a href="https://newsletter.kentbeck.com/p/canon-tdd">[T-12]</a></sup>也就是说，TDD 假定意图已经清楚，它验证实现是否满足意图，它不负责发现意图。当开发者还在试探"这个功能应该长什么样""这个数据结构是否合适""这条技术路线是否走得通"时，期望行为本身尚未确定，没有可写的测试场景，硬要先写测试，等于把一个还在流动的设计提前冻结。</p>
+
+    <p>这正是 spike（探针）、原型、研究性代码这类工作的处境。它们的产出不是可交付的实现，是对"该造什么"的认识。在这个阶段先写测试，DHH 指出的设计损伤会立刻发生：测试一旦写下，它锚定的接口形态就成了后续修改的阻力，每次调整方向都要先改一批测试，探索的成本被人为抬高，开发者会本能地回避大改，于是过早的设计承诺被固化下来。Beck 本人也不主张在所有场景套用标准流程，他在同一篇里写明"What follows is NOT how you should do TDD. Take responsibility for the quality of your work however you choose"（下面写的不是你必须怎么做 TDD。用你自己选择的方式对工作质量负责就行），并补充"If you're doing something different than the following workflow & it works for you, congratulations!"（如果你用的工作流和下面不一样而且对你管用，那很好）。<sup><a href="https://newsletter.kentbeck.com/p/canon-tdd">[T-12]</a></sup>TDD 的创始人和它最有名的批评者，在"探索阶段不必先写测试"这一点上并不冲突。</p>
+
+    <p>AI 编程让这道边界更需要被讲明，而不是更可以忽略。前几节给出的"测试作为意图的不可变锚定"，恰恰要求锚定物本身是稳定的意图。把一个还在探索中的方向用测试钉成不可变锚定，AI agent 会忠实地围着一个本不该固定的目标反复优化实现，探索被锁死在第一个猜测上。因此适用边界是：意图已定、要验证实现是否做对时，TDD 是裁决层；意图未定、要靠写代码来想清楚要什么时，spike 与原型先行，测试等方向收敛后再补。把这两个阶段混为一谈，是 AI 时代 TDD 最常见的误用之一。</p>
+
+    <h3>不稳定测试：裁决器退化成概率信号</h3>
+
+    <p>第二道软肋更隐蔽：它不否定 TDD 的价值，而是侵蚀 TDD 赖以成立的前提，即测试套件必须是确定性的。把测试套件称为"确定性裁决器"，这个称呼默认了一件事：同一份代码，测试要么稳定通过、要么稳定失败，红灯就是真有问题。一旦测试出现 flaky（不稳定）行为，即同一份代码时而通过时而失败，裁决器本身就从确定性退化成了概率性，它给出的红绿信号不再可信。</p>
+
+    <p>Martin Fowler 在 2011 年的《Eradicating Non-Determinism in Tests》（根除测试中的非确定性）里描述了这种侵蚀的传导路径。他指出不稳定测试的危害不限于它自己，而会蔓延到整个套件："If you have a suite of 100 tests with 10 non-deterministic tests in them, then that suite will often fail... once that discipline is lost, then a failure in the healthy deterministic tests will get ignored too. At that point you've lost the whole game."（如果一个 100 个测试的套件里有 10 个不稳定测试，这个套件会经常失败……一旦这种纪律丢了，那些健康的确定性测试失败时也会被一起忽略。到这一步，整局就输了。）他还给出更直接的一句："Once you start ignoring a regression test failure, then that test is useless and you might as well throw it away."（一旦你开始无视某个回归测试的失败，那个测试就没用了，不如直接扔掉。）<sup><a href="https://martinfowler.com/articles/nonDeterminism.html">[T-13]</a></sup>传导是社会性的：团队反复见到与代码改动无关的红灯，会学会把红灯当噪声，等真正的回归出现时，它混在噪声里一起被放过。裁决信号失效，不是因为某一次裁错，是因为团队不再信任裁决器。</p>
+
+    <p>Fowler 列出的不稳定根源有五类：测试间缺乏隔离（共享数据库状态或全局变量相互污染）、异步行为（用裸 sleep 等待异步结果，时长要么不够要么浪费）、远程服务（外部系统的不稳定与响应时间不可预测）、时间（直接依赖系统时钟，每次运行结果不同）、资源泄漏（连接或内存耗尽导致随机失败）。<sup><a href="https://martinfowler.com/articles/nonDeterminism.html">[T-13]</a></sup>这五类在 AI 编程时代集中放大：AI 大量生成测试，单位时间内产出的测试数量是人写时代的数倍，其中相当一部分涉及并发、计时和外部依赖，而 AI 默认生成的等待逻辑常是裸 sleep、对时间和外部服务的处理常缺隔离。生成量上去了，单个测试的稳定性把关却没有同步跟上，不稳定测试以更高的绝对数量混进套件。Fowler 描述的"100 个里有 10 个不稳定就输掉整局"，在 AI 批量生成测试的语境下更容易达到那个临界比例。</p>
+
+    <p>综合这道软肋和前几节，结论是一个收紧而非否定的限定：测试要承担确定性裁决器的职能，前提是它自身确定。AI 把生成测试的成本压到很低，但没有把"保证测试确定性"的成本压低：隔离、确定性时钟、对异步与外部依赖的稳定处理，仍然要人去设计和审查。这条成本如果不付，AI 生成的大批测试会一边充当裁决层、一边用不稳定信号腐蚀团队对裁决层的信任。前五节论证的是 TDD 为什么不可替代，这一节补上的是：不可替代的是确定性的测试，不是测试这个动作本身。</p>
+
+    <h2>验证边界的限制与第 6 章的协同视角</h2>
+
+    <p>TDD 作为验证边界守住的是单次提议的核验：agent 提交一次实现，测试套件裁决它是接受还是拒绝。但完整的 AI 编程工作流不是单次提议，它是一条从需求到交付的链条，涉及多次提议、多次裁决、多次跨模块协同。TDD 在这条链条上有明确的作用范围，也有明确的失效边界。</p>
+
+    <p>TDD 的第一条限制是它不回答"做什么"。测试套件回答"这段实现是否满足意图"，但意图本身从哪里来？agent 不能自己发明意图，agent 接到的指令是"实现 X 功能"，X 是哪里来的？这条问题在 TDD 的范围之外，它在 DDD 的语义边界里回答：统一语言、限界上下文、领域模型决定 X 是什么。TDD 默认意图已经清楚，但意图清楚本身是另一道边界的工作。这条限制不在 TDD 自身范围内。</p>
+
+    <p>TDD 的第二条限制是它不回答"契约对不对"。测试套件回答"这个函数的行为是否正确"，但它不回答"这个函数的接口契约是否稳定"。接口契约的稳定性是 SDD 的契约边界回答的：schema、OpenAPI、protocol buffer 这些可校验契约，决定了函数之间的协作是否可持续。TDD 在接口契约层面只能验证"今天的调用是否正确"，不能验证"明天的调用是否还正确"。后者是 SDD 的工作。</p>
+
+    <p>TDD 的第三条限制是它有自身的失败模式。tautological tests（自指测试）、mock-the-thing-under-test（mock 被测对象本身）、test theatre（测试剧场：测试看起来在跑实际没在验证）是 TDD 在 AI 时代尤其容易陷入的三种失败。Adamo Jr. 的 transcription 批判、Pocock 的"重命名内部函数测试就挂"判定线、monday.com 的 80% 陷阱都是这三种失败的临床表现。这些失败模式的具体机制、工程对策、长期治理，留给第 7 章详写。</p>
+
+    <p>这三条限制合起来给出了 TDD 作为验证边界的精确作用范围：TDD 守住的是"意图已经清楚、契约已经稳定的前提下，单次实现是否正确"。它不产生意图，不维护契约，也不自动避免自身的失败模式。它是一条边界，边界之外的工作由 DDD 和 SDD 承担。</p>
+
+    <p>TDD 作为验证边界，守住的是单次实现是否正确这一层，需要 DDD 的语义边界和 SDD 的契约边界共同配合，才构成完整的裁决层。三者各有分工、各有失效模式、缺一不可，这是基于本章所引工程证据的推论，不是对业界共识的转述。</p>
+
+    <div class="chapter-nav">
+      <a href="../chapters/04-sdd-contract.html"><span class="nav-label">上一章</span>SDD — 契约边界</a>
+      <a href="../chapters/06-synthesis.html"><span class="nav-label">下一章</span>三种边界的协同</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

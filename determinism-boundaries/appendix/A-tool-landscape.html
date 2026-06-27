@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>A 工具图谱 · 确定性边界</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">极限工坊·方法卷</div>
+    <div class="sidebar-subtitle">M1 · 确定性边界</div>
+
+    <div class="sidebar-group">目录</div>
+    <ul>
+      <li><a href="../index.html">封面与阅读路径</a></li>
+      <li><a href="../chapters/00-preface.html">前言</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part I · 命题</div>
+    <ul>
+      <li><a href="../chapters/01-probabilistic-coding.html">01 概率编程的当代处境</a></li>
+      <li><a href="../chapters/02-deterministic-boundary.html">02 确定性边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part II · 三种边界</div>
+    <ul>
+      <li><a href="../chapters/03-ddd-semantic.html">03 DDD — 语义边界</a></li>
+      <li><a href="../chapters/04-sdd-contract.html">04 SDD — 契约边界</a></li>
+      <li><a href="../chapters/05-tdd-verification.html">05 TDD — 验证边界</a></li>
+    </ul>
+
+    <div class="sidebar-group">Part III · 协同</div>
+    <ul>
+      <li><a href="../chapters/06-synthesis.html">06 三种边界的协同</a></li>
+      <li><a href="../chapters/07-failure-modes.html">07 各自的失败模式</a></li>
+      <li><a href="../chapters/08-applicability.html">08 方法的适用范围与局限</a></li>
+      <li><a href="../chapters/09-open-questions.html">09 开放争论</a></li>
+      <li><a href="../chapters/10-epilogue.html">10 结语</a></li>
+    </ul>
+
+    <div class="sidebar-group">附录</div>
+    <ul>
+      <li><a href="../appendix/A-tool-landscape.html">A 工具图谱</a></li>
+      <li><a href="../appendix/B-glossary.html">B 术语对照</a></li>
+      <li><a href="../appendix/C-further-reading.html">C 进一步阅读</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <h1>附录 A 工具图谱</h1>
+
+    <p>本附录是工程落地速查，不是工具评测。全书涉及的工具按方法论语族归位，给出定位、主要功能、一手源链接、在哪一章被引用。工具的价值取决于工程语境，不取决于工具本身：同一份配置在长期企业系统里是核心依赖，在 hackathon 项目里是过度工程。本附录只做归类与速查，标明这个工具在哪条边界上、承担什么功能，让读者在自己的工程语境里做判断。</p>
+
+    <p>所有工具相关的形态与版本判断打 2026-06-25 时间戳。这个领域工具迭代极快，本附录半年后部分条目会过时，读者使用前必须查最新文档。</p>
+
+    <h2>工具矩阵总表</h2>
+
+    <p>下表把本附录覆盖的工具按方法论语族归位。语族对应第 3、4、5 章的三种边界：语义、契约、验证；少数工具跨语族，在备注里说明跨的位置。</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>工具</th>
+          <th>方法论语族</th>
+          <th>主要功能</th>
+          <th>一手源</th>
+          <th>引用章节</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Pydantic schema</td>
+          <td>语义边界（DDD）</td>
+          <td>跨上下文契约的结构化 schema；运行期类型校验与字段约束</td>
+          <td><a href="https://docs.pydantic.dev/">docs.pydantic.dev</a></td>
+          <td>第 3、6 章</td>
+        </tr>
+        <tr>
+          <td>OpenAPI / JSON Schema</td>
+          <td>语义边界（DDD）</td>
+          <td>HTTP 接口契约的机器可读描述；跨服务边界定义</td>
+          <td><a href="https://www.openapis.org/">openapis.org</a> / <a href="https://json-schema.org/">json-schema.org</a></td>
+          <td>第 3、4 章</td>
+        </tr>
+        <tr>
+          <td>GitHub Spec Kit</td>
+          <td>契约边界（SDD）</td>
+          <td>specify → plan → tasks → implement → converge 的 slash command 序列；规格对账命令</td>
+          <td><a href="https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/">GitHub Blog 2025-09-02</a>（S-02）</td>
+          <td>第 4、6 章 + 本附录</td>
+        </tr>
+        <tr>
+          <td>AWS Kiro</td>
+          <td>契约边界（SDD）</td>
+          <td>IDE 内置 SDD；EARS 语法验收标准；事件驱动的 hooks 强制执行团队规则</td>
+          <td><a href="https://kiro.dev/blog/introducing-kiro/">kiro.dev 2025-07-30</a>（S-03）</td>
+          <td>第 4、6 章 + 本附录</td>
+        </tr>
+        <tr>
+          <td>Tessl</td>
+          <td>契约边界（SDD）</td>
+          <td>spec-as-source 路线：规格即主要源文件，代码完全由智能体生成与维护</td>
+          <td><a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">Böckeler 综述（S-06）</a></td>
+          <td>第 4 章</td>
+        </tr>
+        <tr>
+          <td>AGENTS.md</td>
+          <td>上下文层（跨语义/契约）</td>
+          <td>跨厂商的"agent README"开放标准；嵌套优先级；可触发动作的项目级上下文文件</td>
+          <td><a href="https://agents.md/">agents.md</a>（S-04）</td>
+          <td>第 4、6 章 + 本附录</td>
+        </tr>
+        <tr>
+          <td>Claude Code memory / CLAUDE.md</td>
+          <td>上下文层（跨语义/契约）</td>
+          <td>四级作用域的项目级指令；auto memory（agent 自记笔记、跨 worktree 共享）</td>
+          <td><a href="https://code.claude.com/docs/en/memory">code.claude.com/docs/en/memory</a>（S-05）</td>
+          <td>第 4、6 章 + 本附录</td>
+        </tr>
+        <tr>
+          <td>MCP（Model Context Protocol）</td>
+          <td>上下文层（跨语义/契约）</td>
+          <td>跨厂商的工具与上下文接入开放标准；AI 系统通过统一协议连接外部数据源和工具；Anthropic 2024-11-25 发布，2025 年 OpenAI、Google、Microsoft 相继采纳，2025-12 捐赠给 Linux Foundation 旗下 Agentic AI Foundation</td>
+          <td><a href="https://www.anthropic.com/news/model-context-protocol">anthropic.com/news/model-context-protocol</a>（2024-11-25）/ <a href="https://modelcontextprotocol.io/">modelcontextprotocol.io</a></td>
+          <td>本附录（上下文层扩展）</td>
+        </tr>
+        <tr>
+          <td>Cursor Rules（.cursor/rules/）</td>
+          <td>上下文层（跨语义/契约）</td>
+          <td>Cursor IDE 的项目级指令机制；以 .mdc 文件形式存储在 .cursor/rules/ 目录，支持路径模式匹配、手动触发或自动关联；功能定位与 CLAUDE.md / AGENTS.md 同属上下文层，但绑定 Cursor 生态</td>
+          <td><a href="https://cursor.com/docs/rules">cursor.com/docs/rules</a>（长期）</td>
+          <td>本附录（上下文层扩展）</td>
+        </tr>
+        <tr>
+          <td>Aider / Continue / Windsurf</td>
+          <td>编程助手（辅助执行层）</td>
+          <td>使用量较高的 AI 编程助手。Aider：终端内 AI 结对编程，原子化 Git 提交，支持 100+ 语言与多模型切换；Continue：VS Code / JetBrains 开源扩展，现已被 Cursor 收购，最终发布 2.0.0 版本；Windsurf：Codeium 出品的 IDE，2026 年 6 月被 Cognition 更名为 Devin Desktop，原 Cascade 自主 agent 由重写的 Devin Local 接替，保留 Rules / Memories 持久上下文</td>
+          <td>Aider：<a href="https://aider.chat/">aider.chat</a>；Continue：<a href="https://www.continue.dev/">continue.dev</a>；Windsurf：<a href="https://docs.windsurf.com/">docs.windsurf.com</a></td>
+          <td>本附录（工具生态参照）</td>
+        </tr>
+        <tr>
+          <td>Matt Pocock TDD skill</td>
+          <td>验证边界（TDD）</td>
+          <td>把 TDD 改写成 Planning → Tracer bullet → Incremental loop → Refactor 的 agent 行为模板；强制 RED 阶段</td>
+          <td><a href="https://www.aihero.dev/skill-test-driven-development-claude-code">aihero.dev</a>（T-02）/ <a href="https://github.com/mattpocock/skills">github.com/mattpocock/skills</a></td>
+          <td>第 5、6 章 + 本附录</td>
+        </tr>
+        <tr>
+          <td>Claude Code TDD 工作流</td>
+          <td>验证边界（TDD）</td>
+          <td>人写测试、agent 写实现；人不允许 agent 自己跑测试；增量推进</td>
+          <td><a href="https://thenewstack.io/claude-code-and-the-art-of-test-driven-development/">The New Stack 2025-04</a>（T-03）</td>
+          <td>第 5 章 + 本附录</td>
+        </tr>
+        <tr>
+          <td>SWE-agent（评估基准参照）</td>
+          <td>验证边界（TDD，研究/评估用途）</td>
+          <td>研究与评估 harness，非日常生产工具；在 SWE-bench / SWT-Bench / TDD-Bench Verified 等基准上量化 agent 的 bug 修复与测试生成能力；正文引用 e-Otter++ 在 TDD-Bench Verified 上 63% fail-to-pass 率，作为验证边界语族的量化参照点</td>
+          <td><a href="https://arxiv.org/abs/2508.06365">e-Otter++ 论文</a>（T-05）</td>
+          <td>第 5 章（评估参照）</td>
+        </tr>
+        <tr>
+          <td>evals 工具链（observability + eval）</td>
+          <td>验证边界（TDD，生产侧延伸）</td>
+          <td>生产 agent 行为监控（observability）+ 输出可接受度评估（evals）；前者事后取证，后者事前判断</td>
+          <td><a href="https://theaiengineer.substack.com/p/ai-agents-stack-2026-edition">AI Engineer Stack 2026</a>（T-06）</td>
+          <td>第 1、5 章</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>表里的工具覆盖三类语族加上一层跨语族的"上下文层"。下面三节按语族展开，给出每个工具的定位、工作流要点、与正文章节的对应关系。</p>
+
+    <h2>语义边界语族：DDD 在 AI 时代的工具化形态</h2>
+
+    <p>语义边界在工程上不是"装一个 DDD 工具"，是把 DDD 的统一语言、限界上下文、防腐层三种构件以可执行的形态落到代码仓库里。第 3 章引过 Golovko 在 AI Coding Summit 2026 上的核心判断："Stop using natural language as our API. We should use structured schemas as our contracts."（<a href="https://gitnation.com/contents/from-prompt-spaghetti-to-bounded-contexts-ddd-for-agentic-codebases">D-04</a>）这条判断把语义边界的工具形态指向了结构化 schema。</p>
+
+    <p><strong>Pydantic schema</strong> 是这条判断在 Python 生态里的主要承载。Pydantic 把字段类型约束（<code>ge=0</code>、<code>gt=0</code>、<code>Literal</code>）、不变量、字段语义注释（<code>description</code>）写进代码本身，schema 在运行期强制校验，不符合契约的输出在边界处被挡住。第 3 章列出的 <code>AvailabilitySignal</code> 和 <code>PricingDecision</code> 两个 schema 是这种形态的最小例子：跨上下文契约压缩到最小、字段语义可被 LLM 读到作为生成参照点、<code>extra="forbid"</code> 阻止 agent 在跨上下文调用时默默塞入未声明字段。</p>
+
+    <p><strong>OpenAPI 与 JSON Schema</strong> 是 HTTP 接口层面的语义契约载体。OpenAPI 描述 HTTP 端点的请求与响应结构，JSON Schema 描述任意 JSON 文档的结构与约束，两者在跨服务边界上承担"防腐层"职能：外部系统的输入必须通过 schema 校验，否则在边界处报错而非渗入领域逻辑。在人写代码的时代，OpenAPI 主要服务于自动生成客户端 SDK；在 AI 编程时代，它同时作为 LLM 生成客户端调用代码时的参照点，agent 读 schema，写出符合契约的调用代码。这条职能扩展和 Golovko 给出的"schema as contract"主张是同向的。</p>
+
+    <p>语义边界语族不依赖某一款特定工具。Pydantic、OpenAPI、JSON Schema、Protocol Buffers、TypeScript strict mode 都可以承载同一种工程：把"术语是什么意思、跨上下文翻译规则是什么"从 Confluence 页面变成代码仓库里的可执行定义。工具选型取决于技术栈，核心逻辑相同：schema 进版本控制、改动触发 CI 校验、跨上下文调用必须显式声明引用。</p>
+
+    <h2>契约边界语族：SDD 工具的工业化复刻</h2>
+
+    <p>契约边界语族在 2025 下半年集中涌现，五款代表性工具形态各异，工作流高度一致：都把开发拆成"需求 → 设计 → 任务 → 实现"几段，每段设人工 checkpoint。Böckeler 在 martinfowler.com 的三层分类（spec-first / spec-anchored / spec-as-source）是判断这一语族工具差异的最精细工具（<a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html">S-06</a>）。本节按工具展开。</p>
+
+    <p><strong>GitHub Spec Kit</strong>（<a href="https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/">S-02</a>）是 GitHub 2025-09-02 开源的 SDD CLI 工具。安装命令 <code>uv tool install specify-cli</code>，安装在支持 slash command 的 agent（Copilot CLI、Claude Code、Gemini CLI、Codex 等）里可以通过 specify → plan → tasks → implement 的命令序列调用。Spec Kit 在 Böckeler 三层分类里明确落在 spec-anchored 这一层。需要重点记录的是规格对账这一工程动作：Spec Kit 提供专用的对账命令（当前实现为 <code>/speckit.converge</code>），显式承认规格会漂移，提供检查"代码当前形态"和"规格 + 计划 + 任务列表"是否一致的入口。这条对账纪律把规格从一次性脚手架升级为持续维护的活制品。</p>
+
+    <p><strong>AWS Kiro</strong>（<a href="https://kiro.dev/blog/introducing-kiro/">S-03</a>）是 AWS 2025-07-30 发布的 IDE 形态 SDD 工具，基于 Code OSS / VS Code 的 fork。Kiro 走的是和 Spec Kit 不同的路线：把 SDD 直接做进 IDE，用 EARS 语法（Easy Approach to Requirements Syntax）写验收标准，用事件驱动的 hooks 强制执行团队规则。Kiro 把工作流拆成 Requirements → Design → Tasks 三段，每段都有可视化界面；规格里的每条 EARS 验收标准（WHEN / WHILE / IF / WHERE 四种典型句式）被自动翻译成可执行的检查项。Kiro 比 Spec Kit 走得更远的不是规格语法，是 hooks：保存 React 组件时自动更新对应测试、修改 API 时刷新 README、提交前扫描泄漏凭证，这些 hooks 一旦提交进 Git 就在团队层面强制执行。Hooks 把契约边界从"规格 vs 代码"两层结构扩展到"规格 + hooks + 代码"三层结构。</p>
+
+    <p><strong>Tessl</strong> 是 Böckeler 三层分类里 spec-as-source 层的代表。它的工程承诺最激进：规格成为主要源文件，人只改 spec，代码完全由智能体生成与维护，人不再触碰代码。Tessl 的官方表述是"specs — not code — are the primary artifact"。这条路线目前缺长期真实代码库的使用报告，Böckeler 自己保留判断："until I hear usage reports from people using them for a period of time on a 'real' codebase, I still have a lot of open questions."本附录把 Tessl 列在这里，不对其可行性下判断。</p>
+
+    <p><strong>AGENTS.md</strong>（<a href="https://agents.md/">S-04</a>）是 2025 年由 OpenAI Codex、Amp、Google Jules、Cursor、Factory 等多家厂商协作形成的开放标准，现由 Linux Foundation 旗下的 Agentic AI Foundation 托管。它的定位是"README for agents"，即专门给 AI 编码智能体看的项目说明文件。它不替代 README（README 仍面向人），而是承载"agent 需要但 README 不该塞进去的内容"：精确的构建命令、测试命令、代码风格、安全注意事项。关键特性有两点：嵌套优先级，在 monorepo 里子项目可以有自己的 AGENTS.md，agent 自动读取离编辑文件最近的那一份，最近的胜出；以及可被自动执行，agent 会自动运行 AGENTS.md 里列出的测试命令。AGENTS.md 引入的不是新文件格式，是"开放、与厂商无关的命名"，这条开放性是它和厂商私有 memory 文件的根本差别。</p>
+
+    <p><strong>Claude Code memory / CLAUDE.md</strong>（<a href="https://code.claude.com/docs/en/memory">S-05</a>）是 Anthropic 在 Claude Code 里采用的同类机制，但走得更远。它把上下文文件分成四级作用域：Managed policy（OS 级路径，组织级规范）、User instructions（<code>~/.claude/CLAUDE.md</code>，个人跨项目偏好）、Project instructions（<code>./CLAUDE.md</code>，团队共享，进版本控制）、Local instructions（<code>./CLAUDE.local.md</code>，个人对当前项目的偏好，进 .gitignore）。加载顺序由宽到窄，更具体的位置后载入因而优先级更高。Claude Code 在上下文层的独立贡献是 auto memory：agent 根据用户的纠正与偏好自己记下的笔记，按仓库隔离、跨 worktree 共享。这把上下文文件从纯人工产物变成人与 agent 共同维护的对象。文档同时给出一个容易踩坑的告诫："Claude treats them as context, not enforced configuration."（Claude 把它们当作上下文而非强制配置。）要真正阻断某个动作，应当用 PreToolUse hook，而不是写进 CLAUDE.md。</p>
+
+    <p>综合五款工具，契约边界语族的工程形态已经明确：规格是结构化的、面向行为的、用自然语言或半结构化语法写就的制品；规格有显式生命周期，中间设人工 checkpoint；规格承认会漂移，提供规格对账机制（Spec Kit 以 <code>/speckit.converge</code> 命令实现）或团队级强制机制（Kiro hooks）作为最终收口；上下文层承载跨任务的稳定约束，规格层承载单次任务的需求制品。两层必须分开，混淆是工具栈拼装最常见的失败模式之一（第 6 章详写）。</p>
+
+    <h2>上下文层扩展：MCP、Cursor Rules 与编程助手</h2>
+
+    <p>第 4、6 章已经详写了 AGENTS.md 与 CLAUDE.md 作为上下文层代表的工程形态。2024 年末到 2025 年，这一层出现了三类补充性工具：跨厂商的工具接入协议（MCP）、IDE 内部的项目级指令（Cursor Rules）、以及使用量较高的编程助手（Aider / Continue / Windsurf）。三类工具各有归属，但都不属于三种边界本身，放在本节单独说明。</p>
+
+    <p><strong>MCP（Model Context Protocol）</strong>（<a href="https://www.anthropic.com/news/model-context-protocol">anthropic.com/news/model-context-protocol</a>，2024-11-25）是 Anthropic 发布的开放标准，定义 AI 系统通过统一协议连接外部工具和数据源的方式。在这套框架里，MCP 属于上下文层的基础设施：它不是规格制品（不描述"要做什么"），不是验证机制（不判断"做对没有"），而是在 agent 执行时把外部工具的输入/输出纳入上下文的连接规约。2025-03 OpenAI 采纳、2025-04 Google DeepMind 跟进，2025-12 捐赠给 Linux Foundation 旗下 Agentic AI Foundation，由 Anthropic、Block、OpenAI 和 Google 等共同治理。截至 2026-06，MCP 是跨厂商工具接入的事实标准，97M+ 月均 SDK 下载，10,000+ 活跃 server，Claude Code / Cursor / Copilot / Gemini 等主流工具全部支持。</p>
+
+    <p><strong>Cursor Rules</strong>（<a href="https://cursor.com/docs/rules">cursor.com/docs/rules</a>）是 Cursor IDE 的项目级指令机制。工程形态上与 CLAUDE.md / AGENTS.md 同属上下文层，区别在于它绑定 Cursor 生态：规则文件存储在 .cursor/rules/ 目录，以 .mdc 格式写就，通过路径模式匹配决定哪条规则在哪些文件上生效。旧格式 .cursorrules 单文件已废弃，当前推荐多文件拆分。正文主线讨论跨厂商的上下文层（AGENTS.md / CLAUDE.md），Cursor Rules 是同一工程逻辑的 IDE 私有实现，不单独展开，在此列出，供使用 Cursor 工作流的读者查找对应配置。</p>
+
+    <p><strong>Aider / Continue / Windsurf</strong> 是使用量较高的 AI 编程助手，定位在辅助执行层，不直接对应三种边界中的任何一种。Aider（<a href="https://aider.chat/">aider.chat</a>）是终端内 AI 结对编程工具，原子化 Git 提交、支持 100+ 语言与多模型切换，主打规范性的提交纪律；Continue（<a href="https://www.continue.dev/">continue.dev</a>）是 VS Code / JetBrains 开源扩展，2025 年被 Cursor 收购，最终发布 2.0.0 版本，开源代码库仍可用；Windsurf（<a href="https://docs.windsurf.com/">docs.windsurf.com</a>）是 Codeium 出品的 IDE，以 Cascade 自主 agent 为核心，提供 Rules 与 Memories 的持久上下文机制，现已更名为 Devin Desktop。这三款工具共同说明，编程助手层的分化已经收敛到：CLI 原子化提交（Aider）、IDE 扩展（Continue 路线）、IDE 整合（Windsurf / Cursor 路线）三种形态，它们不替代三种边界，是在边界约束下的执行载体。</p>
+
+    <h2>验证边界语族：TDD 在 agent 时代的工具化</h2>
+
+    <p>验证边界语族在 2025 年的复兴对应第 5 章给出的 V 形轨迹：DHH 2014 年对 TDD 的合法性宣判让单元测试在 Web 应用社区退潮，AI 编程的瓶颈迁移让测试套件重新成为不可替代的裁决层。本节按工具展开。</p>
+
+    <p><strong>Matt Pocock TDD skill</strong>（<a href="https://www.aihero.dev/skill-test-driven-development-claude-code">T-02</a>，repo 在 <a href="https://github.com/mattpocock/skills">github.com/mattpocock/skills</a>）是 2025 年 11 月开源的 Claude Code skill。它把 TDD 从"方法论建议"改写成针对 agent 的强制流程：Planning（读 <code>CONTEXT.md</code>、与用户对齐接口、列出要测的行为、获得批准）→ Tracer bullet（一次只写一个测试，对应一个最小实现）→ Incremental loop（<code>RED → GREEN</code> 一次一项，不允许预先写多个测试）→ Refactor（全绿之后才允许重构，"Never refactor while RED"）。Pocock 把这个约束概括成一行："ONE test → ONE implementation → repeat."这条约束的工程意义不在于让 agent 写出完美测试，而在于让测试诚实，因为测试先失败，agent 无法伪造实现。安装命令 <code>npx skills add mattpocock/skills/tdd</code>，触发条件由用户在 <code>CLAUDE.md</code> 里声明。</p>
+
+    <p><strong>Claude Code TDD 工作流</strong>（<a href="https://thenewstack.io/claude-code-and-the-art-of-test-driven-development/">T-03</a>）是 Claude Code 官方文档里描述的 TDD 工作流，Richard Gall 在 The New Stack 的实测稿把它概括成四个动作：人在 <code>CLAUDE.md</code> 里声明意图做 TDD；先写测试，让 Claude 写实现让测试通过；一次只让 Claude 处理一个增量；作者不让 Claude 自己跑测试，不需要让 agent 在自己的输出上形成自循环，由人来读测试结果并决定下一步方向。Gall 的实测稿给出了整个 AI+TDD 讨论里被引用最多的句子之一："writing the tests afterwards means you are just marking your own homework"（事后写测试只是在给自己的作业打分）。第四个动作尤其关键：把"跑测试"和"读测试结果"留在人手里，是把裁决权从 agent 那里拿回来。</p>
+
+    <p><strong>SWE-agent（评估基准参照）</strong> 是研究与评估 harness，不是日常生产工具。它的工程用途是在 SWE-bench / SWT-Bench / TDD-Bench Verified 系列基准上量化 agent 修复 bug 与生成测试的能力上限，为验证边界语族的讨论提供量化锚点。第 5 章引过 e-Otter++（<a href="https://arxiv.org/abs/2508.06365">T-05</a>），它在 TDD-Bench Verified 上的平均 fail-to-pass 率达到 63%，是 SWT-Bench 系列基准上第一次有方法的平均值超过 60%。这个数字需要正确理解：63% 是平均值不是稳定值，远非"可外包"，但它给验证边界语族提供了第一个量化参照：当前最强的概率生成方法也只能把提议质量推到 63%，剩下 37% 必须由确定性系统裁决最终把关。</p>
+
+    <p><strong>evals 工具链</strong> 是验证边界在生产侧的延伸。AI Engineer 在 2026-Q1 的 AI Agents Stack 报告（<a href="https://theaiengineer.substack.com/p/ai-agents-stack-2026-edition">T-06</a>）给出了一个被广泛引用的产业缺口：observability（可观测性）在生产级 agent 团队的采用率是 89%，evals（评估体系）只有 52%。Observability 是事后取证：能看到 agent 在做什么，不等于能判断它做得对不对；evals 是事前判断：告诉团队某次输出是否可接受，能在合并前拦截 bug。两者的差别是裁决时机的差别：observability 把裁决推到生产监控，evals 把裁决拉回合并前。TDD 的红绿循环属于 evals 这一侧，是工程流程中能让生成与验证同步扩展的机制。</p>
+
+    <p>验证边界语族的工具形态有一条共同结构：把"测试由谁写、agent 是否能改测试、测试结果由谁读"这三件事显式约束。Pocock skill 把这三件事写进可加载的行为模板，Claude Code TDD 工作流把这三件事写进人工流程，evals 工具链把这三件事延伸到生产监控。三种形态各自有适用语境：skill 适合 Claude Code 用户，手工工作流适合任何 agent，evals 适合已经规模化部署 agent 的团队。本附录不在这三种之间推荐，只把它们归到同一边界上。</p>
+
+    <h2>跨语族的工具栈拼装：CI 里的三层协作</h2>
+
+    <p>第 6 章给出了 Pydantic schema + Spec Kit + Pocock skill 三层工具栈拼装的最小示例。本节把这条拼装扩展到 CI 层面，说明三种边界的工具在 CI 里如何协作、各自的失败信号如何被聚合、对账纪律如何被自动化。</p>
+
+    <p>三层工具栈在 CI 里的协作链路如下。第一层是语义边界：Pydantic schema 文件作为可执行的统一语言定义，跨上下文契约通过 schema 引用相互链接。schema 改动触发 CI 的 schema 校验任务（pydantic 类型检查、字段约束验证）。第二层是契约边界：Spec Kit 的 specify 命令产出的规格文件引用 schema 字段，规格对账步骤（Spec Kit 以 <code>/speckit.converge</code> 实现）在 CI 里运行，检查代码与规格的一致性。第三层是验证边界：Pocock skill 强制的红绿循环在本地开发环境里运行，但测试套件的全量执行发生在 CI，每次 PR 触发完整的测试运行，测试失败信号回流到开发者。</p>
+
+    <p>三层之间的失败信号需要显式聚合。schema 校验失败、规格对账失败、测试失败各自是不同的失败类型：schema 错误意味着语义契约被破坏，规格对账失败意味着规格漂移，测试失败意味着实现违背了意图。三种失败各自有不同的修复路径。Golovko 给出的对策是"CI 检查点"，即把三套校验的失败信号聚合成统一面板，让工程师一次看到"是 schema 错、规格错、还是测试错"，避免在多个工具之间反复切换。</p>
+
+    <p>上下文层（AGENTS.md / CLAUDE.md）在 CI 里不直接被运行，但它的工程价值在拼装时不可省略。上下文层承载跨任务的稳定约束：构建命令、测试命令、代码风格、安全注意事项，这些约束被 agent 在本地开发时读取，影响每次生成的代码。上下文层不进 CI 校验，但进版本控制，演化频率低（按月或按季度），但每次改动都需要 review，因为改动会影响整个仓库的 agent 行为。Claude Code 官方文档给出的"target under 200 lines per CLAUDE.md file"是上下文层规模控制的工程依据，超出后 adherence（遵从度）会显著下降。</p>
+
+    <p>这套三层拼装的真实成本需要如实交代。三套工具各自有学习曲线，三套配置各自需要维护，三套校验机制各自需要进 CI。一个三到五人小团队全部跑通的初次成本大致是两到三周，这是工程估算，不是承诺。成本是否值得付出，取决于项目语境：一次性脚本不需要这套配置，长期维护的企业核心系统多半需要。Osmani 在 2025 年 11 月的工作谱系判断（<a href="https://medium.com/@addyosmani/vibe-coding-is-not-the-same-as-ai-assisted-engineering-3f81088d5b98">S-10</a>）是判断拼装是否值得的最直接参照：三条边界协同的价值在"人始终在主导位"的 spec-driven 中段，vibe coding 一端不需要拼装，AI-assisted engineering 一端本来就有完整工程纪律。</p>
+
+    <h2>工具时效性说明</h2>
+
+    <p>本附录打 2026-06-25 时间戳。SDD 工具几乎每月都有新动作：Spec Kit 在 2025-09 首发，Kiro 在 2025-07 公开，Pocock skill 在 2025-11 开源，三者加起来不到一岁。本附录的形态描述与版本判断，半年后部分会失效。</p>
+
+    <p>ANCHORS.md 登记了所有工具的版本锚点。读者使用本附录里的任何一款工具之前，建议先查最新官方文档。本附录的目标不是"工具形态的权威记录"，而是"工具按方法论语族归位的速查结构"：语族归属（语义 / 契约 / 验证 / 上下文层）比具体形态稳定，即使工具本身在半年里显著变化，它在语族里的位置不会变。</p>
+
+    <div class="chapter-nav">
+      <a href="../chapters/10-epilogue.html"><span class="nav-label">上一章</span>结语</a>
+      <a href="../appendix/B-glossary.html"><span class="nav-label">附录</span>B 术语对照</a>
+    </div>
+  </main>
+</div>
+<script src="../assets/nav.js"></script>
+</body>
+</html>
